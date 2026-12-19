@@ -14,8 +14,8 @@ Kitten on the big number, paw prints in the background, ball of yarn, page icon
   "Cats - Pixel Art" by peony
   https://opengameart.org/content/cats-pixel-art
   CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
-  Changes: scaled down to one screen pixel per drawn pixel; the paw is placed on a
-  repeating background tile next to a heart.
+  Changes: scaled down to one screen pixel per drawn pixel; the paw has its leg
+  cropped off and is placed on a repeating background tile next to a heart.
 
 Latte, doughnut and strawberry cake
   "cozy café icons" by Pixelandbeans
