@@ -194,16 +194,6 @@ body::before {
   height: 100%;
   background-image: url("img/peek.png");
   background-size: 100% 100%;
-  animation: peek 9s steps(1) infinite;
-}
-@keyframes peek {
-  0%, 62%  { transform: translateY(0); }
-  64%      { transform: translateY(calc(8 * var(--s))); }
-  66%, 78% { transform: translateY(calc(16 * var(--s))); }
-  80%      { transform: translateY(calc(11 * var(--s))); }
-  88%      { transform: translateY(calc(11 * var(--s))); }
-  90%      { transform: translateY(calc(4 * var(--s))); }
-  92%      { transform: translateY(0); }
 }
 
 /* ---- the big number ------------------------------------------------- */
