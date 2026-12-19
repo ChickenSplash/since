@@ -26,6 +26,37 @@
   --ink: #4a2536;
   --ink-soft: #a85c7a;
   --line: #3b2430;
+  --shadow: rgb(214 77 132 / .45);
+  --chip-shade: #ffc9dd;
+  --floor-light: #ffd6e5;
+  --digit-1: #fff;
+  --digit-2: #ffc2da;
+  --digit-3: #ff9cc2;
+  --digit-4: #ff7fb0;
+  --tile: url("img/tile.png");
+  --kitten: url("img/kitten-beige.png");
+}
+
+/* The second theme, pastel goth: the same page in lilac, with skulls for paw prints. */
+:root[data-theme="goth"] {
+  --pink: #cbb2ee;
+  --pink-light: #dccbf5;
+  --pink-deep: #7a56b8;
+  --rose: #8a55d4;
+  --cream: #f8f2ff;
+  --blush: #ebdfff;
+  --ink: #2a1a3d;
+  --ink-soft: #77599c;
+  --line: #241631;
+  --shadow: rgb(74 40 130 / .45);
+  --chip-shade: #d6c3f7;
+  --floor-light: #d9c6ff;
+  --digit-1: #fff;
+  --digit-2: #e4d4ff;
+  --digit-3: #c6a8f7;
+  --digit-4: #a57fe8;
+  --tile: url("img/tile-goth.png");
+  --kitten: url("img/kitten-black.png");
 }
 
 /* Each step is the largest size whose whole page fits that window without scrolling. */
@@ -69,7 +100,7 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: url("img/tile.png") 0 0 / calc(48 * var(--s)) calc(48 * var(--s));
+  background: var(--tile) 0 0 / calc(48 * var(--s)) calc(48 * var(--s));
   image-rendering: pixelated;
   opacity: .5;
   animation: drift 14s linear infinite;
@@ -100,8 +131,8 @@ body::before {
     calc(-1 * var(--s)) 0 0 0 var(--line),
     var(--s) 0 0 0 var(--line),
     inset 0 calc(-1 * var(--s)) 0 0 var(--shade, transparent),
-    var(--s) calc(3 * var(--s)) 0 0 rgb(214 77 132 / .45),
-    calc(2 * var(--s)) calc(2 * var(--s)) 0 0 rgb(214 77 132 / .45);
+    var(--s) calc(3 * var(--s)) 0 0 var(--shadow),
+    calc(2 * var(--s)) calc(2 * var(--s)) 0 0 var(--shadow);
 }
 
 /* Café icons: one 7 by 3 sheet of 32px cells. */
@@ -138,7 +169,17 @@ body::before {
   to   { transform: translateY(-105vh); }
 }
 
-/* A little gothic: cobwebs in the top corners and a bat on its rounds. */
+/* Goth only: cobwebs in the top corners and a bat on its rounds. */
+.web, .bat, .grave, .coffin { display: none; }
+[data-theme="goth"] :is(.web, .bat, .grave, .coffin) { display: block; }
+[data-theme="goth"] .yarn { display: none; }
+
+/* Goth hearts are black and white. */
+[data-theme="goth"] .hearts i:nth-child(odd), [data-theme="goth"] .pop:nth-of-type(odd),
+[data-theme="goth"] .since::before, [data-theme="goth"] .since::after { filter: brightness(0); }
+[data-theme="goth"] .hearts i:nth-child(even), [data-theme="goth"] .pop:nth-of-type(even) { filter: brightness(0) invert(1); }
+[data-theme="goth"] .beat { filter: hue-rotate(270deg) saturate(.8); }
+
 .web {
   position: fixed;
   z-index: 0;
@@ -292,7 +333,7 @@ body::before {
 /* Strawberry milk fill, banded on the digit's own pixel rows. */
 .digit::after {
   z-index: 2;
-  background: linear-gradient(#fff 0 .3393em, #ffc2da .3393em .4464em, #ff9cc2 .4464em .6607em, #ff7fb0 .6607em);
+  background: linear-gradient(var(--digit-1) 0 .3393em, var(--digit-2) .3393em .4464em, var(--digit-3) .4464em .6607em, var(--digit-4) .6607em);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -308,7 +349,7 @@ body::before {
   width: calc(16 * var(--k));
   height: calc(16 * var(--k));
   margin-left: calc(-8 * var(--k));
-  background-image: url("img/kitten-beige.png");
+  background-image: var(--kitten);
   background-size: 100% 100%;
   animation: nod 3.6s steps(1) infinite;
 }
@@ -345,7 +386,7 @@ body::before {
 
 .chip {
   --fill: var(--blush);
-  --shade: #ffc9dd;
+  --shade: var(--chip-shade);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -392,7 +433,7 @@ body::before {
   height: calc(12 * var(--s));
   background-color: var(--pink-deep);
   background-image:
-    linear-gradient(var(--line) 0 var(--s), #ffd6e5 var(--s) calc(2 * var(--s)), transparent calc(2 * var(--s))),
+    linear-gradient(var(--line) 0 var(--s), var(--floor-light) var(--s) calc(2 * var(--s)), transparent calc(2 * var(--s))),
     linear-gradient(90deg, rgb(255 255 255 / .22) 50%, transparent 50%);
   background-size: auto, calc(8 * var(--s)) 100%;
 }
@@ -412,6 +453,23 @@ body::before {
   background-image: url("img/yarn.png");
   background-size: 100% 100%;
 }
+/* Gravestones and a coffin take the yarn's place in the goth theme. */
+.grave {
+  width: calc(16 * var(--s));
+  height: calc(16 * var(--s));
+  background-size: 100% 100%;
+}
+.grave.cross { left: calc(31 * var(--s)); margin-bottom: calc(-1 * var(--s)); background-image: url("img/grave-cross.png"); }
+.grave.skull { right: calc(52 * var(--s)); background-image: url("img/grave-skull.png"); }
+.coffin {
+  right: calc(18 * var(--s));
+  width: calc(32 * var(--s));
+  height: calc(32 * var(--s));
+  margin-bottom: calc(-1 * var(--s));
+  background-image: url("img/coffin.png");
+  background-size: 100% 100%;
+}
+
 /* The white cat's sheet: 8 frames of 40px, feet 11px above the frame's bottom edge. */
 .catto {
   left: 0;
@@ -423,16 +481,24 @@ body::before {
   will-change: transform;
 }
 
-.credits {
+/* The two words on the floor: the theme switch on the left, credits on the right. */
+.credits, .switch {
   position: absolute;
-  right: calc(4 * var(--u));
   bottom: calc(2 * var(--u));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
   color: #fff;
+  font: inherit;
+  line-height: 1;
   text-decoration: none;
   text-shadow: var(--u) var(--u) 0 var(--rose);
   cursor: url("img/cursor.png") 1 1, pointer;
 }
-.credits:hover, .credits:focus-visible { color: var(--line); text-shadow: none; outline: none; }
+.credits { right: calc(4 * var(--u)); }
+.switch { left: calc(4 * var(--u)); }
+:is(.credits, .switch):is(:hover, :focus-visible) { color: var(--line); text-shadow: none; outline: none; }
 
 /* Hearts that pop out where you click. */
 .pop {

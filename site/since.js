@@ -72,6 +72,27 @@ setInterval(update, 1000);
 
 // ---- decoration only from here on ------------------------------------
 
+// The word on the left of the floor swaps between the two themes and remembers the choice.
+{
+  const root = document.documentElement;
+  const button = $('switch');
+  const colour = document.querySelector('meta[name="theme-color"]');
+  const show = () => {
+    const goth = root.dataset.theme === 'goth';
+    button.textContent = goth ? 'cute' : 'gothic';
+    button.setAttribute('aria-label', goth ? 'Switch to the cute theme' : 'Switch to the gothic theme');
+    colour.content = goth ? '#cbb2ee' : '#ffc4d9';
+  };
+  button.addEventListener('click', () => {
+    const goth = root.dataset.theme !== 'goth';
+    if (goth) root.dataset.theme = 'goth'; else delete root.dataset.theme;
+    try { localStorage.setItem('since.theme', goth ? 'goth' : 'cute'); } catch (error) { /* not saved, still switched */ }
+    show();
+  });
+  button.hidden = false;
+  show();
+}
+
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const spritePx = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'));
 
@@ -124,7 +145,7 @@ if (!calm) {
 // A little burst of hearts wherever the page is clicked or tapped.
 if (!calm) {
   addEventListener('pointerdown', (event) => {
-    if (event.target.closest('a')) return;
+    if (event.target.closest('a, button')) return;
     const s = spritePx();
     for (let i = 0; i < 6; i++) {
       const angle = (i / 6) * Math.PI * 2 + Math.random() * 0.8;

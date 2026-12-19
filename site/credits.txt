@@ -38,6 +38,14 @@ Spinning hearts beside "days"
   https://opengameart.org/content/simple-heart-animation
   CC0 (public domain).
 
+The gothic theme
+  "1-Bit Graveyard Pixel Art Asset Pack" by fava-beans (gravestones, coffin, and the
+  skulls and crosses in the background)
+  https://opengameart.org/content/1-bit-graveyard-pixel-art-asset-pack
+  CC0 (public domain). Recoloured; the gravestones' black backgrounds are removed.
+  Its black kitten is from "Cats - Pixel Art" above, and its hearts are the same
+  hearts turned black and white.
+
 Cobwebs in the top corners
   "Simple Spider Web" by SyntaxxOr
   https://opengameart.org/content/simple-spider-web
