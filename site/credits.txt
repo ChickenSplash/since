@@ -38,6 +38,16 @@ Spinning hearts beside "days"
   https://opengameart.org/content/simple-heart-animation
   CC0 (public domain).
 
+Cobwebs in the top corners
+  "Simple Spider Web" by SyntaxxOr
+  https://opengameart.org/content/simple-spider-web
+  CC0 (public domain). One quarter of the web, trimmed to a curve and recoloured.
+
+Bat
+  "Bat 32x32" by msavioti
+  https://opengameart.org/content/bat-32x32-0
+  CC0 (public domain).
+
 Mouse pointer
   "Cursor Pixel Pack" by Kenney, https://kenney.nl
   CC0 (public domain).

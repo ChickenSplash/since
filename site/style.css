@@ -138,6 +138,37 @@ body::before {
   to   { transform: translateY(-105vh); }
 }
 
+/* A little gothic: cobwebs in the top corners and a bat on its rounds. */
+.web {
+  position: fixed;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: calc(128 * var(--i));
+  height: calc(128 * var(--i));
+  background: url("img/web.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.web.right { left: auto; right: 0; transform: scaleX(-1); }
+
+/* The bat's sheet: 4 frames of 32px. It crosses the top of the page and comes back. */
+.bat {
+  position: fixed;
+  z-index: 0;
+  top: calc(26 * var(--s));
+  left: calc(-32 * var(--s));
+  width: calc(32 * var(--s));
+  height: calc(32 * var(--s));
+  background-image: url("img/bat.png");
+  background-size: calc(128 * var(--s)) calc(32 * var(--s));
+  pointer-events: none;
+  animation: flap .5s steps(4) infinite, fly 38s linear infinite alternate, swoop 3.2s ease-in-out infinite alternate;
+}
+@keyframes flap  { to { background-position: calc(-128 * var(--s)) 0; } }
+@keyframes fly   { to { left: 100%; } }
+@keyframes swoop { to { margin-top: calc(10 * var(--s)); } }
+
 .stage {
   position: relative;
   z-index: 1;
