@@ -174,6 +174,10 @@ body::before {
 [data-theme="goth"] :is(.web, .bat, .grave, .coffin) { display: block; }
 [data-theme="goth"] .yarn { display: none; }
 
+/* Goth doughnut, cake (its strawberry stays red) and walking cat are the same art in purple. */
+[data-theme="goth"] .icon { background-image: url("img/cafe-goth.png"); }
+[data-theme="goth"] .catto { background-image: url("img/catto-goth.png"); }
+
 /* Goth hearts are black and white. */
 [data-theme="goth"] .hearts i:nth-child(odd), [data-theme="goth"] .pop:nth-of-type(odd),
 [data-theme="goth"] .since::before, [data-theme="goth"] .since::after { filter: brightness(0); }
