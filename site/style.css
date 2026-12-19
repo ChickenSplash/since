@@ -326,6 +326,8 @@ body::before {
 }
 .unit + .chip { margin-top: calc(6 * var(--u)); }
 .chip .icon { margin: calc(-7 * var(--i)) 0 calc(-5 * var(--i)); }
+/* The cake is drawn high in its cell, so it sits lower than the doughnut to look centred. */
+.chip .cake { margin: calc(-4 * var(--i)) 0 calc(-8 * var(--i)); }
 
 .since {
   display: flex;
