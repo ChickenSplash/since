@@ -1,7 +1,3 @@
-// Runs before the page is drawn, so the saved theme is there from the first frame.
-// Themes: "cute" (the default) and "goth". since.js looks after the button.
-try {
-  if (localStorage.getItem('since.theme') === 'goth') document.documentElement.dataset.theme = 'goth';
-} catch (error) {
-  // Storage can be blocked; the page then simply starts cute.
-}
+// Runs before the page is drawn. Each visit gets one of the two themes at random:
+// "cute" (no attribute) or "goth". since.js looks after the button that swaps them.
+if (Math.random() < 0.5) document.documentElement.dataset.theme = 'goth';

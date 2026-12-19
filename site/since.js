@@ -72,7 +72,8 @@ setInterval(update, 1000);
 
 // ---- decoration only from here on ------------------------------------
 
-// The word on the left of the floor swaps between the two themes and remembers the choice.
+// The word on the left of the floor swaps between the two themes. Nothing is remembered:
+// theme.js picks one at random on every visit.
 {
   const root = document.documentElement;
   const button = $('switch');
@@ -86,7 +87,6 @@ setInterval(update, 1000);
   button.addEventListener('click', () => {
     const goth = root.dataset.theme !== 'goth';
     if (goth) root.dataset.theme = 'goth'; else delete root.dataset.theme;
-    try { localStorage.setItem('since.theme', goth ? 'goth' : 'cute'); } catch (error) { /* not saved, still switched */ }
     show();
   });
   button.hidden = false;
