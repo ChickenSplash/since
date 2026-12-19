@@ -1,0 +1,425 @@
+/* Since page: cosy pink pixel art.
+   Everything is sized in whole screen pixels so the art stays crisp:
+   --u  the spacing unit
+   --t  one pixel of the small text (Jersey 10 draws 3 pixels in 56 units of font-size)
+   --s  one pixel of a sprite, and the thickness of every panel border
+   --i  one pixel of a café icon (they are drawn on a 32px grid, twice as fine as the cats) */
+
+@font-face {
+  font-family: "Jersey 10";
+  src: url("fonts/Jersey10.woff2") format("woff2");
+  font-display: block;
+}
+
+:root {
+  --u: 2px;
+  --t: 1.5px;
+  --s: 3px;
+  --i: 1px;
+
+  --pink: #ffc4d9;
+  --pink-light: #ffd6e5;
+  --pink-deep: #ff8fb8;
+  --rose: #e85d92;
+  --cream: #fff8f0;
+  --blush: #ffe3ee;
+  --ink: #4a2536;
+  --ink-soft: #a85c7a;
+  --line: #3b2430;
+}
+
+/* Each step is the largest size whose whole page fits that window without scrolling. */
+@media (min-width: 560px) and (min-height: 710px)   { :root { --u: 2.5px; --t: 2px; --s: 3px; --i: 2px; } }
+@media (min-width: 600px) and (min-height: 830px)   { :root { --u: 3px; --t: 2px; --s: 4px; --i: 2px; } }
+@media (min-width: 840px) and (min-height: 1115px)  { :root { --u: 4px; --t: 3px; --s: 5px; --i: 3px; } }
+@media (min-width: 920px) and (min-height: 1310px)  { :root { --u: 5px; --t: 3px; --s: 6px; --i: 3px; } }
+@media (min-width: 1160px) and (min-height: 1660px) { :root { --u: 6px; --t: 4px; --s: 8px; --i: 4px; } }
+
+* { box-sizing: border-box; }
+
+html { height: 100%; }
+
+/* Gingham, drawn in whole sprite pixels. */
+body {
+  margin: 0;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  background-color: var(--pink);
+  background-image:
+    linear-gradient(90deg, rgb(255 255 255 / .28) 50%, transparent 50%),
+    linear-gradient(rgb(255 255 255 / .28) 50%, transparent 50%);
+  background-size: calc(16 * var(--s)) calc(16 * var(--s));
+  color: var(--ink);
+  font-family: "Jersey 10", ui-monospace, monospace;
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: calc(var(--t) * 56 / 3);
+  line-height: 1;
+  text-align: center;
+  cursor: url("img/cursor.png") 1 1, auto;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+/* Paw prints and tiny hearts drifting across the gingham. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: url("img/tile.png") 0 0 / calc(48 * var(--s)) calc(48 * var(--s));
+  image-rendering: pixelated;
+  opacity: .5;
+  animation: drift 14s linear infinite;
+  pointer-events: none;
+}
+@keyframes drift {
+  to { background-position: calc(48 * var(--s)) calc(48 * var(--s)); }
+}
+
+/* ---- shared pieces -------------------------------------------------- */
+
+.sprite, .icon {
+  display: block;
+  flex: none;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+/* A box with a chunky border and nicked corners, the one frame used for everything. */
+.panel {
+  --fill: var(--cream);
+  position: relative;
+  background: var(--fill);
+  margin: var(--s);
+  box-shadow:
+    0 calc(-1 * var(--s)) 0 0 var(--line),
+    0 var(--s) 0 0 var(--line),
+    calc(-1 * var(--s)) 0 0 0 var(--line),
+    var(--s) 0 0 0 var(--line),
+    inset 0 calc(-1 * var(--s)) 0 0 var(--shade, transparent),
+    var(--s) calc(3 * var(--s)) 0 0 rgb(214 77 132 / .45),
+    calc(2 * var(--s)) calc(2 * var(--s)) 0 0 rgb(214 77 132 / .45);
+}
+
+/* Café icons: one 7 by 3 sheet of 32px cells. */
+.icon {
+  width: calc(32 * var(--i));
+  height: calc(32 * var(--i));
+  background-image: url("img/cafe.png");
+  background-size: calc(224 * var(--i)) calc(96 * var(--i));
+}
+.icon.latte { background-position: 0 0; }
+.icon.donut { background-position: calc(-96 * var(--i)) calc(-64 * var(--i)); }
+.icon.cake  { background-position: calc(-128 * var(--i)) calc(-64 * var(--i)); }
+
+/* ---- layout --------------------------------------------------------- */
+
+.hearts {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hearts i {
+  position: absolute;
+  bottom: 0;
+  width: calc(9 * var(--k));
+  height: calc(8 * var(--k));
+  background: url("img/heart.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: rise linear infinite;
+}
+@keyframes rise {
+  from { transform: translateY(120%); }
+  to   { transform: translateY(-105vh); }
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(30 * var(--s)) calc(4 * var(--s)) calc(6 * var(--s));
+}
+
+.card {
+  padding: calc(7 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u));
+  min-width: min(100%, calc(150 * var(--u)));
+}
+
+/* Things sitting on top of the card. */
+.shelf {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: calc(32 * var(--s));
+  pointer-events: none;
+}
+.shelf > * { position: absolute; bottom: var(--s); }
+
+.sleep {
+  left: calc(5 * var(--s));
+  width: calc(28 * var(--s));
+  height: calc(28 * var(--s));
+  background-image: url("img/sleep.png");
+  background-size: 100% 100%;
+  animation: breathe 2.4s steps(1) infinite;
+}
+@keyframes breathe {
+  50% { transform: translateY(var(--s)); }
+}
+
+.shelf .latte {
+  left: calc(36 * var(--s));
+  bottom: calc(var(--s) - 4 * var(--i));
+}
+
+/* The calico holds on to the card's top edge: its own ledge line lies on the border. */
+.peek-window {
+  right: calc(7 * var(--s));
+  bottom: calc(-1 * var(--s));
+  width: calc(32 * var(--s));
+  height: calc(32 * var(--s));
+  overflow: hidden;
+}
+.peek {
+  width: 100%;
+  height: 100%;
+  background-image: url("img/peek.png");
+  background-size: 100% 100%;
+  animation: peek 9s steps(1) infinite;
+}
+@keyframes peek {
+  0%, 62%  { transform: translateY(0); }
+  64%      { transform: translateY(calc(8 * var(--s))); }
+  66%, 78% { transform: translateY(calc(16 * var(--s))); }
+  80%      { transform: translateY(calc(11 * var(--s))); }
+  88%      { transform: translateY(calc(11 * var(--s))); }
+  90%      { transform: translateY(calc(4 * var(--s))); }
+  92%      { transform: translateY(0); }
+}
+
+/* ---- the big number ------------------------------------------------- */
+
+.number {
+  --d: calc(6 * var(--u));            /* one pixel of a big digit */
+  --o: calc(2 * var(--u));            /* outline thickness */
+  display: flex;
+  justify-content: center;
+  height: .5357em;                     /* cap height: the digits fill it exactly */
+  margin-top: calc(21 * var(--s));     /* room for the kitten */
+  font-size: calc(var(--d) * 56 / 3);
+  line-height: 1;
+  user-select: text;
+}
+.number[data-len="4"] { --d: calc(5 * var(--u)); }
+.number[data-len="5"], .number[data-len="6"] { --d: calc(4 * var(--u)); }
+
+.digit {
+  position: relative;
+  z-index: 0;
+  height: 1em;
+  margin-top: -.2321em;                /* the font's caps start .2321em down */
+  color: transparent;
+  animation: bob 1.8s steps(1) infinite;
+}
+.digit.seat { z-index: 1; }
+.digit:nth-child(2) { animation-delay: .3s; }
+.digit:nth-child(3) { animation-delay: .6s; }
+.digit:nth-child(4) { animation-delay: .9s; }
+.digit:nth-child(5) { animation-delay: 1.2s; }
+@keyframes bob {
+  50% { transform: translateY(calc(-2 * var(--u))); }
+}
+
+.digit::before, .digit::after {
+  content: attr(data-d);
+  position: absolute;
+  inset: 0;
+}
+/* Outline and a candy-thick underside. */
+.digit::before {
+  z-index: 1;
+  color: var(--line);
+  text-shadow:
+    0 var(--o) var(--rose),
+    0 calc(2 * var(--o)) var(--rose),
+    var(--o) 0 var(--line), calc(-1 * var(--o)) 0 var(--line),
+    0 calc(-1 * var(--o)) var(--line),
+    var(--o) calc(-1 * var(--o)) var(--line), calc(-1 * var(--o)) calc(-1 * var(--o)) var(--line),
+    var(--o) var(--o) var(--line), calc(-1 * var(--o)) var(--o) var(--line),
+    var(--o) calc(2 * var(--o)) var(--line), calc(-1 * var(--o)) calc(2 * var(--o)) var(--line),
+    var(--o) calc(3 * var(--o)) var(--line), calc(-1 * var(--o)) calc(3 * var(--o)) var(--line),
+    0 calc(3 * var(--o)) var(--line);
+}
+/* Strawberry milk fill, banded on the digit's own pixel rows. */
+.digit::after {
+  z-index: 2;
+  background: linear-gradient(#fff 0 .3393em, #ffc2da .3393em .4464em, #ff9cc2 .4464em .6607em, #ff7fb0 .6607em);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The kitten rests its chin on one digit, a different one each day. */
+.kitten {
+  --k: calc(2 * var(--s));
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(.7679em - 3 * var(--k));
+  width: calc(16 * var(--k));
+  height: calc(16 * var(--k));
+  margin-left: calc(-8 * var(--k));
+  background-image: url("img/kitten-beige.png");
+  background-size: 100% 100%;
+  animation: nod 3.6s steps(1) infinite;
+}
+@keyframes nod {
+  0%, 84% { transform: none; }
+  88%     { transform: translateY(var(--k)); }
+  92%     { transform: none; }
+  96%     { transform: translateY(var(--k)); }
+}
+
+/* ---- words ---------------------------------------------------------- */
+
+.unit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(5 * var(--u));
+  margin-top: calc(11 * var(--u));
+  font-size: calc(var(--t) * 112 / 3);
+  color: var(--rose);
+  text-shadow: calc(2 * var(--u)) calc(2 * var(--u)) 0 var(--blush);
+}
+.beat {
+  width: calc(16 * var(--s));
+  height: calc(16 * var(--s));
+  background-image: url("img/beat.png");
+  background-size: calc(96 * var(--s)) calc(16 * var(--s));
+  animation: beat .9s steps(6) infinite;
+}
+.unit .beat:last-child { animation-delay: -.45s; }
+@keyframes beat {
+  to { background-position: calc(-96 * var(--s)) 0; }
+}
+
+.chip {
+  --fill: var(--blush);
+  --shade: #ffc9dd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(3 * var(--u));
+  width: fit-content;
+  margin: calc(5 * var(--u)) auto 0;
+  padding: calc(3 * var(--u)) calc(7 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u));
+  white-space: nowrap;
+}
+.unit + .chip { margin-top: calc(6 * var(--u)); }
+.chip .icon { margin: calc(-7 * var(--i)) 0 calc(-5 * var(--i)); }
+
+.since {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4 * var(--u));
+  margin-top: calc(7 * var(--u));
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+.since::before, .since::after {
+  content: "";
+  flex: none;
+  width: calc(9 * var(--u));
+  height: calc(8 * var(--u));
+  background: url("img/heart.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/* On the narrowest screens the line needs the hearts' room. */
+@media not ((min-width: 560px) and (min-height: 710px)) {
+  .since::before, .since::after { display: none; }
+}
+
+/* ---- floor ---------------------------------------------------------- */
+
+.floor {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  height: calc(12 * var(--s));
+  background-color: var(--pink-deep);
+  background-image:
+    linear-gradient(var(--line) 0 var(--s), #ffd6e5 var(--s) calc(2 * var(--s)), transparent calc(2 * var(--s))),
+    linear-gradient(90deg, rgb(255 255 255 / .22) 50%, transparent 50%);
+  background-size: auto, calc(8 * var(--s)) 100%;
+}
+.floor .sprite { position: absolute; bottom: calc(100% - var(--s)); }
+
+.chubby {
+  left: calc(10 * var(--s));
+  width: calc(18 * var(--s));
+  height: calc(18 * var(--s));
+  background-image: url("img/chubby.png");
+  background-size: 100% 100%;
+}
+.yarn {
+  left: calc(31 * var(--s));
+  width: calc(16 * var(--s));
+  height: calc(16 * var(--s));
+  background-image: url("img/yarn.png");
+  background-size: 100% 100%;
+}
+/* The white cat's sheet: 8 frames of 40px, feet 11px above the frame's bottom edge. */
+.catto {
+  left: 0;
+  width: calc(40 * var(--s));
+  height: calc(40 * var(--s));
+  margin-bottom: calc(-11 * var(--s));
+  background-image: url("img/catto.png");
+  background-size: calc(320 * var(--s)) calc(40 * var(--s));
+  will-change: transform;
+}
+
+.credits {
+  position: absolute;
+  right: calc(4 * var(--u));
+  bottom: calc(2 * var(--u));
+  color: #fff;
+  text-decoration: none;
+  text-shadow: var(--u) var(--u) 0 var(--rose);
+  cursor: url("img/cursor.png") 1 1, pointer;
+}
+.credits:hover, .credits:focus-visible { color: var(--line); text-shadow: none; outline: none; }
+
+/* Hearts that pop out where you click. */
+.pop {
+  position: fixed;
+  z-index: 5;
+  width: calc(9 * var(--s));
+  height: calc(8 * var(--s));
+  margin: calc(-4 * var(--s)) 0 0 calc(-4.5 * var(--s));
+  background: url("img/heart.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation: pop .8s steps(8) forwards;
+}
+@keyframes pop {
+  from { transform: translate(0, 0) scale(1); opacity: 1; }
+  70%  { opacity: 1; }
+  to   { transform: translate(var(--dx), var(--dy)) scale(.5); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+}

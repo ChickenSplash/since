@@ -18,9 +18,39 @@ function addMonths(date, n) {
 // Whole 24-hour periods from a to b.
 const wholeDays = (a, b) => Math.max(Math.floor((b - a) / 864e5), 0);
 
-document.getElementById('since').textContent = 'since ' + START.toLocaleString('en-GB', {
+const $ = (id) => document.getElementById(id);
+
+$('since').textContent = 'since ' + START.toLocaleString('en-GB', {
   day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC',
 }) + ' UTC';
+
+// The big number is one element per digit, so each can bob by itself and one can carry the kitten.
+// The kitten moves to a different digit each day, and skips the 1s: they are too narrow to sit on.
+let shown = null;
+function showDays(days) {
+  if (days === shown) return;
+  shown = days;
+  const text = String(days);
+  const seats = [...text].map((ch, i) => i).filter((i) => text[i] !== '1');
+  const seat = seats.length ? seats[days % seats.length] : 0;
+  const number = $('days');
+  number.dataset.len = text.length;
+  number.setAttribute('aria-label', text);
+  number.replaceChildren(...[...text].map((ch, i) => {
+    const digit = document.createElement('span');
+    digit.className = 'digit';
+    digit.dataset.d = ch;
+    digit.textContent = ch;
+    if (i === seat) {
+      digit.classList.add('seat');
+      const kitten = document.createElement('i');
+      kitten.className = 'sprite kitten';
+      kitten.setAttribute('aria-hidden', 'true');
+      digit.append(kitten);
+    }
+    return digit;
+  }));
+}
 
 function update() {
   const now = new Date();
@@ -30,12 +60,83 @@ function update() {
   const d = wholeDays(addMonths(START, months), now);
   const days = wholeDays(START, now);
 
-  document.getElementById('days').textContent = days;
-  document.getElementById('unit').textContent = days === 1 ? 'day' : 'days';
-  document.getElementById('md').textContent = `${plural(months, 'month')}, ${plural(d, 'day')}`;
-  document.getElementById('ymd').textContent =
+  showDays(days);
+  $('unit').textContent = days === 1 ? 'day' : 'days';
+  $('md').textContent = `${plural(months, 'month')}, ${plural(d, 'day')}`;
+  $('ymd').textContent =
     `${plural(Math.floor(months / 12), 'year')}, ${plural(months % 12, 'month')}, ${plural(d, 'day')}`;
 }
 
 update();
 setInterval(update, 1000);
+
+// ---- decoration only from here on ------------------------------------
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const spritePx = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'));
+
+// Hearts floating up behind the card. Fixed seeds, so the page looks the same on every visit.
+if (!calm) {
+  const hearts = $('hearts');
+  for (let i = 0; i < 16; i++) {
+    const r = (n) => ((i * 7919 + n * 104729) % 1000) / 1000;
+    const heart = document.createElement('i');
+    const duration = 16 + r(1) * 18;
+    heart.style.left = `${(i * 6.25 + r(2) * 5).toFixed(2)}%`;
+    heart.style.setProperty('--k', `calc(${1 + Math.floor(r(3) * 3)} * var(--s))`);
+    heart.style.opacity = (0.35 + r(4) * 0.4).toFixed(2);
+    heart.style.animationDuration = `${duration.toFixed(1)}s`;
+    heart.style.animationDelay = `${(-r(5) * duration).toFixed(1)}s`;
+    hearts.append(heart);
+  }
+}
+
+// The white cat patrols the floor: walks, stops for a tail swish, turns round at the edges.
+// Sheet frames: 0 to 3 standing, 4 to 7 walking, all facing right. It moves two sprite pixels a frame.
+{
+  const cat = $('catto');
+  let x = 0, facing = 1, frame = 0, restFor = 0;
+  const draw = (index) => {
+    const s = spritePx();
+    cat.style.backgroundPositionX = `${-40 * s * index}px`;
+    cat.style.transform = `translateX(${x * s}px) scaleX(${facing})`;
+  };
+  const step = () => {
+    const width = Math.floor(innerWidth / spritePx());
+    frame++;
+    if (restFor > 0) {
+      restFor--;
+      draw(frame % 4);
+      return;
+    }
+    x += 2 * facing;
+    if (x > width - 34) facing = -1;
+    if (x < -6) facing = 1;
+    if (Math.random() < 0.012) restFor = 14 + Math.floor(Math.random() * 20);
+    draw(4 + frame % 4);
+  };
+  x = 60;
+  draw(0);
+  if (!calm) setInterval(step, 150);
+  addEventListener('resize', () => draw(frame % 4));
+}
+
+// A little burst of hearts wherever the page is clicked or tapped.
+if (!calm) {
+  addEventListener('pointerdown', (event) => {
+    if (event.target.closest('a')) return;
+    const s = spritePx();
+    for (let i = 0; i < 6; i++) {
+      const angle = (i / 6) * Math.PI * 2 + Math.random() * 0.8;
+      const reach = (10 + Math.random() * 10) * s;
+      const heart = document.createElement('i');
+      heart.className = 'pop';
+      heart.style.left = `${event.clientX}px`;
+      heart.style.top = `${event.clientY}px`;
+      heart.style.setProperty('--dx', `${Math.round(Math.cos(angle) * reach)}px`);
+      heart.style.setProperty('--dy', `${Math.round(Math.sin(angle) * reach - 6 * s)}px`);
+      heart.addEventListener('animationend', () => heart.remove());
+      document.body.append(heart);
+    }
+  });
+}

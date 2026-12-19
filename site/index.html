@@ -3,23 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffc4d9">
 <title>Since 19 July 2026</title>
-<style>
-  html, body { margin: 0; height: 100%; background: #000; color: #fff; }
-  body { display: flex; flex-direction: column; align-items: center; justify-content: center;
-         font-family: system-ui, sans-serif; text-align: center; gap: 2vh; }
-  #days { font-size: min(32vw, 55vh); font-weight: 700; line-height: .9; font-variant-numeric: tabular-nums; }
-  #unit { font-size: min(6vw, 7vh); color: #ccc; }
-  .alt  { font-size: min(4.5vw, 5vh); color: #888; }
-  #since { font-size: min(3vw, 3vh); color: #555; margin-top: 3vh; }
-</style>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preload" href="fonts/Jersey10.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="days"></div>
-  <div id="unit"></div>
-  <div class="alt" id="md"></div>
-  <div class="alt" id="ymd"></div>
-  <div id="since">since 19 July 2026, 13:23 UTC</div>
+  <div class="hearts" id="hearts" aria-hidden="true"></div>
+
+  <main class="stage">
+    <div class="card panel">
+      <div class="shelf" aria-hidden="true">
+        <i class="sprite sleep"></i>
+        <i class="icon latte"></i>
+        <span class="peek-window"><i class="sprite peek"></i></span>
+      </div>
+
+      <div class="number" id="days"></div>
+      <div class="unit">
+        <i class="sprite beat" aria-hidden="true"></i>
+        <span id="unit"></span>
+        <i class="sprite beat" aria-hidden="true"></i>
+      </div>
+
+      <div class="chip panel"><i class="icon donut" aria-hidden="true"></i><span id="md"></span></div>
+      <div class="chip panel"><i class="icon cake" aria-hidden="true"></i><span id="ymd"></span></div>
+
+      <div class="since" id="since">since 19 July 2026, 13:23 UTC</div>
+    </div>
+  </main>
+
+  <div class="floor">
+    <i class="sprite chubby" aria-hidden="true"></i>
+    <i class="sprite yarn" aria-hidden="true"></i>
+    <i class="sprite catto" id="catto" aria-hidden="true"></i>
+    <a class="credits" href="credits.txt">credits</a>
+  </div>
+
   <script src="since.js"></script>
 </body>
 </html>

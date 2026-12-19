@@ -1,0 +1,48 @@
+Credits
+=======
+
+The pixel art and the font on this page were made by other people and shared under open
+licences. Thank you to all of them.
+
+Cats on the card and the floor (peeking calico, sleeping grey cat, chubby orange cat)
+  "Cute Pixel Animals". Pixel art by hoanglam.bk57 (simplepixelart.com)
+  https://opengameart.org/content/cute-pixel-animals
+  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Used unchanged.
+
+Kitten on the big number, paw prints in the background, ball of yarn, page icon
+  "Cats - Pixel Art" by peony
+  https://opengameart.org/content/cats-pixel-art
+  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Changes: scaled down to one screen pixel per drawn pixel; the paw is placed on a
+  repeating background tile next to a heart.
+
+Latte, doughnut and strawberry cake
+  "cozy café icons" by Pixelandbeans
+  https://opengameart.org/content/cozy-caf%C3%A9-icons
+  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Used unchanged.
+
+White cat walking along the floor
+  "Catto and Doogydooge" by Spring Spring
+  https://opengameart.org/content/catto-and-doogydooge
+  CC0 (public domain). The first eight frames of the cat's sheet.
+
+Hearts in the background, beside the date and on click
+  "Pixel Hearts" by TokyoGeisha
+  https://opengameart.org/content/pixel-hearts
+  CC0 (public domain). Scaled down to one screen pixel per drawn pixel.
+
+Spinning hearts beside "days"
+  "Simple Heart Animation" by elfy_boo
+  https://opengameart.org/content/simple-heart-animation
+  CC0 (public domain).
+
+Mouse pointer
+  "Cursor Pixel Pack" by Kenney, https://kenney.nl
+  CC0 (public domain).
+
+Font
+  "Jersey 10" by Sarah Cadigan-Fried. Copyright 2023 The Soft Type Project Authors
+  https://github.com/scfried/soft-type-jersey
+  SIL Open Font License 1.1, see fonts/OFL.txt

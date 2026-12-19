@@ -1,4 +1,4 @@
-# since.chickensplash.dpdns.org: a black page counting the time since 19 July 2026.
+# since.chickensplash.dpdns.org: a pink pixel art page counting the time since 19 July 2026.
 # Static and bind-mounted read-only: edit site/ and refresh.
 # Tunnel hostname → http://since:80 (added through the API with ~/.cloudflared/cert.pem).
 services:
