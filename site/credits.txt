@@ -46,7 +46,9 @@ The gothic theme
   Its black kitten is from "Cats - Pixel Art" above, and its hearts are the same
   hearts turned black and white.
   Its doughnut and cake ("cozy café icons") and walking cat ("Catto and Doogydooge")
-  are recoloured from pink to purple.
+  are recoloured from pink to purple, and the cake's strawberry is recoloured blue.
+  Its peeking cat and floor cat ("Cute Pixel Animals") have their orange fur
+  recoloured grey.
 
 Cobwebs in the top corners
   "Simple Spider Web" by SyntaxxOr
