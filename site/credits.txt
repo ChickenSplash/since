@@ -58,6 +58,14 @@ The mermaid theme
   for this page. Its doughnut ("cozy café icons") and walking cat ("Catto and Doogydooge")
   are recoloured from pink to turquoise.
 
+The occult theme
+  The candlelit floor, the ritual circle and pentagram, the candles and the moving
+  planchette are drawn live in code (occult.js). The Ouija board, crystals, tarot cards,
+  spell book, sitting black cat, potion, moons, spinning pentacle, embers, sparks, floor
+  candles, crystal ball and cauldron were drawn for this page. Its black cats are the
+  page's other cats ("Cute Pixel Animals", "Catto and Doogydooge") recoloured, and the
+  black kitten from "Cats - Pixel Art" above.
+
 Cobwebs in the top corners
   "Simple Spider Web" by SyntaxxOr
   https://opengameart.org/content/simple-spider-web

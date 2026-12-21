@@ -22,17 +22,6 @@
 
 [data-theme="mermaid"] [data-only~="mermaid"] { display: block; }
 
-/* The sea: one canvas pixel per sprite pixel, scaled up by sea.js without smoothing. */
-.sea {
-  position: fixed;
-  z-index: 0;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
 [data-theme="mermaid"] body::before { display: none; }
 
 /* Bubbles float up in place of the hearts, and pop out where you click. */

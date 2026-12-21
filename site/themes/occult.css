@@ -1,0 +1,79 @@
+/* Occult: a candlelit floor with a ritual circle, an Ouija board, crystals and tarot (drawn by
+   occult.js on a canvas), a parchment card, black cats, embers rising in place of hearts, and
+   candles, a crystal ball and a cauldron on the floor. */
+
+:root[data-theme="occult"] {
+  --page: #2a1a2b;
+  --floor: #4a2238;
+  --accent: #c8325a;
+  --cream: #f3e3c0;
+  --blush: #e8d1a2;
+  --ink: #2b1620;
+  --ink-soft: #8a5a48;
+  --line: #1a0f1f;
+  --shadow: rgb(0 0 0 / .5);
+  --chip-shade: #d9bd88;
+  --floor-light: #7a3a5c;
+  --digit-1: #fff;
+  --digit-2: #ffe9a8;
+  --digit-3: #ffc062;
+  --digit-4: #ff9440;
+  --tile: none;
+  --kitten: url("../img/kitten-black.png");
+}
+
+[data-theme="occult"] [data-only~="occult"] { display: block; }
+
+[data-theme="occult"] body::before { display: none; }
+
+/* Every cat is a black cat. */
+[data-theme="occult"] .catto { background-image: url("../img/catto-occult.png"); }
+[data-theme="occult"] .chubby { background-image: url("../img/chubby-occult.png"); }
+[data-theme="occult"] .peek { background-image: url("../img/peek-occult.png"); }
+[data-theme="occult"] .sleep { background-image: url("../img/sleep-occult.png"); }
+
+/* A potion on the card, a moon for months, the triple moon for years. */
+[data-theme="occult"] .icon { background-image: url("../img/cafe-occult.png"); }
+/* A pentacle spins beside "days", and moons stand beside the date. */
+[data-theme="occult"] .beat { background-image: url("../img/pentacle.png"); }
+[data-theme="occult"] .since::before, [data-theme="occult"] .since::after { background-image: url("../img/moon-small.png"); }
+[data-theme="occult"] .since::after { transform: scaleX(-1); }
+
+/* Embers rise in place of the hearts, with a few purple sparks, and sparks fly from a click. */
+[data-theme="occult"] .hearts i { --k: var(--s) !important; width: calc(3 * var(--k)); height: calc(3 * var(--k)); background-image: url("../img/ember.png"); }
+[data-theme="occult"] .hearts i:nth-child(3n) { width: calc(5 * var(--k)); height: calc(5 * var(--k)); background-image: url("../img/spark-small.png"); }
+[data-theme="occult"] .pop {
+  width: calc(7 * var(--s));
+  height: calc(7 * var(--s));
+  margin: calc(-3.5 * var(--s)) 0 0 calc(-3.5 * var(--s));
+  background-image: url("../img/spark.png");
+}
+
+/* On the floor: candles (4 frames of 16 by 24), a crystal ball and a bubbling cauldron. */
+.candles {
+  left: calc(31 * var(--s));
+  width: calc(16 * var(--s));
+  height: calc(24 * var(--s));
+  background-image: url("../img/candles.png");
+  background-size: calc(64 * var(--s)) calc(24 * var(--s));
+  animation: four .6s steps(4) infinite;
+}
+.crystal-ball {
+  right: calc(52 * var(--s));
+  width: calc(16 * var(--s));
+  height: calc(16 * var(--s));
+  background-image: url("../img/crystal-ball.png");
+  background-size: calc(64 * var(--s)) calc(16 * var(--s));
+  animation: four 1.6s steps(4) infinite;
+}
+.cauldron {
+  right: calc(18 * var(--s));
+  width: calc(32 * var(--s));
+  height: calc(32 * var(--s));
+  margin-bottom: calc(-2 * var(--s));
+  background-image: url("../img/cauldron.png");
+  background-size: calc(128 * var(--s)) calc(32 * var(--s));
+  animation: four-wide 1.2s steps(4) infinite;
+}
+@keyframes four { to { background-position: calc(-64 * var(--s)) 0; } }
+@keyframes four-wide { to { background-position: calc(-128 * var(--s)) 0; } }

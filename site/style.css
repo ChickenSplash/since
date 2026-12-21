@@ -147,6 +147,19 @@ body::before {
   to   { transform: translateY(-105vh); }
 }
 
+/* A theme's background drawn in script (sea.js, occult.js): one canvas pixel per sprite pixel,
+   scaled up without smoothing. */
+.backdrop {
+  position: fixed;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
 /* Decorations that belong to one theme carry data-only="<theme>" and are hidden in the others.
    The cute theme's are shown here; each theme's own stylesheet in themes/ shows the rest. */
 [data-only] { display: none; }
