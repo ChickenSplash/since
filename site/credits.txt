@@ -53,8 +53,8 @@ The gothic theme
   recoloured grey.
 
 The mermaid theme
-  The sea floor, its caustic light and the fish are drawn live in code (sea.js), not
-  taken from any art pack. The bubbles, starfish, scallop shell and seaweed were drawn
+  The sea floor, its caustic light, the fish, and the shells, starfish and seaweed lying
+  in the water are drawn live in code (sea.js), not taken from any art pack. The bubbles, starfish, scallop shell and seaweed were drawn
   for this page. Its doughnut ("cozy café icons") and walking cat ("Catto and Doogydooge")
   are recoloured from pink to turquoise.
 

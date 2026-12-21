@@ -16,6 +16,7 @@
   const canvas = document.getElementById('sea');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const MAX = 12;       // most fish the shader draws
+  const DECO = 16;      // most shells, starfish and seaweed on the floor
   const FPS = 24;       // low enough to keep a pixel art feel and save battery
   const WAVES = 12;
   const SS = 2;         // light texture pixels per canvas pixel, each way
@@ -24,11 +25,12 @@
   // ---- the water surface --------------------------------------------------
   // Fixed seed, so the water has the same character on every visit.
   const waves = new Float32Array(WAVES * 4), waves2 = new Float32Array(WAVES * 4);
-  let margin = 0;
+  let margin = 0, current = 0;
   {
     let seed = 20260719;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const wind = rnd() * Math.PI * 2;
+    current = wind;
     const G = 30;                  // sets how fast waves travel, in sea pixels per second squared
     let focus = 0;
     const list = [];
@@ -104,6 +106,10 @@ uniform float uTime;
 uniform sampler2D uLight;   // pass 1, ${SS} by ${SS} texels per sea pixel
 uniform vec4 uFish[MAXF];   // x, y, heading, tail phase
 uniform vec4 uKind[MAXF];   // length (0 = no fish), colours, depth 0..1, bend
+#define MAXD ${DECO}
+uniform vec4 uDeco[MAXD];   // x, y, turn, kind: 0 none, 1 starfish, 2 scallop, 3 spiral shell, 4 seaweed
+uniform vec4 uDeco2[MAXD];  // size, colours, a random number
+uniform float uCurrent;     // the way the water flows, for the seaweed to lean
 out vec4 outColour;
 
 // Ordered dither, 4 by 4.
@@ -168,6 +174,107 @@ float fishPart(vec2 p, vec4 f, vec4 k) {
   }
   return 0.0;
 }
+// ---- things on the sea floor, seen from above -------------------------------
+// Each shape returns the part of it at a point: 0 nothing, 1 main, 2 light, 3 dark, 4 detail.
+
+float angleDiff(float a, float b) { return atan(sin(a - b), cos(a - b)); }
+
+float starfish(vec2 l, float R, float seed) {
+  float r = length(l);
+  float th = atan(l.y, l.x) + (seed - 0.5) * 0.5 * r / R;     // arms curl a little
+  float arm = (cos(5.0 * th) + 1.0) * 0.5;
+  float edge = R * (0.36 + 0.64 * pow(arm, 1.7));
+  if (r >= edge) return 0.0;
+  if (r < 1.4) return 2.0;
+  if (r > edge - 1.1) return 3.0;
+  if (arm > 0.45 && mod(floor(l.x + 0.5 * R) + floor(l.y + 0.5 * R), 2.0) < 0.5) return 2.0;
+  return 1.0;
+}
+
+// A scallop's fan, its hinge towards -x.
+float scallop(vec2 l, float S) {
+  vec2 h = l + vec2(0.5 * S, 0.0);
+  if (h.x > -0.6 && h.x < 1.6 && abs(h.y) < 0.36 * S) return 3.0;     // the hinge and its ears
+  float r = length(h), th = atan(h.y, h.x), span = 1.05;
+  if (h.x <= 0.0 || abs(th) > span) return 0.0;
+  float f = (th + span) / (2.0 * span) * 7.0;
+  if (r > S * (0.92 + 0.07 * cos(6.2832 * (fract(f) - 0.5)))) return 0.0;
+  return mod(floor(f), 2.0) < 0.5 ? 1.0 : 2.0;
+}
+
+// A round snail shell: a spiral groove winding in to the tip.
+float spiral(vec2 l, float R) {
+  float r = length(l * vec2(1.0, 1.12));
+  if (r > R) return 0.0;
+  if (r < 1.0) return 2.0;
+  float turn = fract(atan(l.y, l.x) / 6.2832 + log(r) / log(2.3));
+  if (turn < 0.26) return 3.0;
+  return turn < 0.6 ? 2.0 : 1.0;
+}
+
+// Seaweed: ribbon blades held at the root, streaming out with the current, rippling along
+// their length and swinging a little. Uses q, the offset from the root before turning, so every
+// clump streams the same way.
+float seaweed(vec2 q, float L, float seed, float t) {
+  float r = length(q);
+  if (r < 1.5) return 4.0;
+  float th = atan(q.y, q.x);
+  for (int i = 0; i < 7; i++) {
+    float fi = float(i);
+    float h = fract(sin(seed * 91.7 + fi * 12.3) * 4375.85);
+    float len = L * (0.55 + 0.45 * h);
+    if (r > len) continue;
+    float k = r / len;
+    float a = uCurrent + (fi - 3.0) * 0.3 + (h - 0.5) * 0.3 + 0.18 * sin(t * 0.9 + seed * 6.0 + fi);
+    float lat = r * angleDiff(th, a) - 1.3 * k * sin(r * 0.42 - t * 3.2 + fi * 1.3 + seed * 9.0);
+    float w = 0.6 + 1.7 * sin(3.1416 * pow(k, 0.55));
+    if (abs(lat) < w) {
+      if (abs(lat) < 0.5 && k < 0.85) return 3.0;
+      return lat > w - 1.0 ? 2.0 : 1.0;
+    }
+  }
+  return 0.0;
+}
+
+float decoPart(vec2 p, vec4 d, vec4 e, float t) {
+  vec2 q = p - d.xy;
+  float S = e.x;
+  if (d.w < 0.5 || dot(q, q) > (S + 3.0) * (S + 3.0)) return 0.0;
+  if (d.w > 3.5) return seaweed(q, S, e.z, t);
+  float c = cos(d.z), s = sin(d.z);
+  vec2 l = vec2(q.x * c + q.y * s, -q.x * s + q.y * c);
+  if (d.w < 1.5) return starfish(l, S, e.z);
+  if (d.w < 2.5) return scallop(l, S);
+  return spiral(l, S);
+}
+
+vec3 hex(int h) { return vec3(ivec3(h >> 16, h >> 8, h) & 255) / 255.0; }
+
+// Colours: k = kind, v = colour set, m = part (0 the outline), lit = caustic light on it.
+vec3 decoColour(float k, float v, float m, bool lit) {
+  ivec4 c;  // main, light, dark, outline
+  if (k < 1.5) {
+    c = v < 0.5 ? ivec4(0xff8a5c, 0xffc39a, 0xd4573f, 0x6e2a2a)      // coral
+      : v < 1.5 ? ivec4(0xb779e0, 0xe1c0ff, 0x8a4fb8, 0x3f2160)       // purple
+      :           ivec4(0xff6f91, 0xffb3c6, 0xcf4c6c, 0x6a2238);     // rose
+  } else if (k < 2.5) {
+    c = v < 0.5 ? ivec4(0xffc6d8, 0xff9ebd, 0xf07fa6, 0x7d2e52)      // pink
+      : v < 1.5 ? ivec4(0xffe1c4, 0xffc29a, 0xf0a274, 0x7a4026)      // peach
+      :           ivec4(0xe7dcff, 0xc9b5f5, 0xa88ee0, 0x4f3a7a);     // lilac
+  } else if (k < 3.5) {
+    c = v < 0.5 ? ivec4(0xf6e6c8, 0xfff8ea, 0xb98a5a, 0x6a4a2c)      // cream
+      :           ivec4(0xfbe3ea, 0xffffff, 0xd991a8, 0x6e3a4c);     // pearl pink
+  } else {
+    c = v < 0.5 ? ivec4(0x3fae7a, 0x8be0b0, 0x23744f, 0x124a36)         // green
+      :           ivec4(0x2f9c8a, 0x7fdac0, 0x1c7e59, 0x103a3e);        // sea green
+  }
+  if (m < 0.5) return hex(c.w);
+  if (m > 3.5) return hex(c.z) * 0.8;
+  if (m > 2.5) return hex(lit ? c.x : c.z);
+  if (m > 1.5) return lit ? mix(hex(c.y), vec3(1.0), 0.45) : hex(c.y);
+  return hex(lit ? c.y : c.x);
+}
+
 // Fish colours: c = colour set, m = part, lit = caustic light on it.
 vec3 fishColour(float c, float m, float lit) {
   vec3 body, light, spot, fin, line;
@@ -212,6 +319,24 @@ void main() {
   float level = 1.25 + swell * 0.7 + mix(c, 0.0, shade) * 1.15 - shade * 0.6;
   vec3 col = sea(clamp(floor(level + dither * 0.45 + 0.5), 0.0, 6.0));
 
+  // Shells, starfish and seaweed on the floor, each with a one-pixel outline. Seaweed reaches up
+  // into the water, so it throws a shadow too. The fish's shadows fall across all of them.
+  bool lit = shade < 0.5 && c + dither * 0.6 > 1.6;
+  for (int i = 0; i < MAXD; i++) {
+    vec4 d = uDeco[i], e = uDeco2[i];
+    if (d.w < 0.5) continue;
+    float m = decoPart(p, d, e, t);
+    if (m < 0.5) {
+      float edge = decoPart(p + vec2(1.0, 0.0), d, e, t) + decoPart(p - vec2(1.0, 0.0), d, e, t)
+                 + decoPart(p + vec2(0.0, 1.0), d, e, t) + decoPart(p - vec2(0.0, 1.0), d, e, t);
+      if (edge > 0.5) col = decoColour(d.w, e.y, 0.0, false);
+      else if (d.w > 3.5 && decoPart(p - vec2(2.0, 3.0), d, e, t) > 0.5) col = mix(col, sea(0.0), 0.5);
+      continue;
+    }
+    col = decoColour(d.w, e.y, m, lit);
+  }
+  if (shade > 0.5) col = mix(col, sea(0.0), 0.3);
+
   // Fish, deepest first, so higher ones swim over them. Each gets a one-pixel outline.
   for (int i = 0; i < MAXF; i++) {
     vec4 f = uFish[i], k = uKind[i];
@@ -234,6 +359,7 @@ void main() {
   let fish = [];
   let last = 0, lastDraw = 0, clock = Math.random() * 1000;
   const fishData = new Float32Array(MAX * 4), kindData = new Float32Array(MAX * 4);
+  const decoData = new Float32Array(DECO * 4), deco2Data = new Float32Array(DECO * 4);
 
   function program(vert, frag) {
     const compile = (type, src) => {
@@ -297,6 +423,52 @@ void main() {
     };
   }
 
+  // Shells, starfish and seaweed are scattered where they can be seen: not under the card,
+  // the cats on it, or the floor along the bottom. The same window size always gets the same
+  // layout. Sizes are in sea pixels: starfish and shells are a radius, seaweed its longest blade.
+  function placeDecos() {
+    const avoid = [];
+    const block = (selector, top, side) => {
+      const el = document.querySelector(selector);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      avoid.push([r.left / scale - side, r.top / scale - top, r.right / scale + side, r.bottom / scale + side]);
+    };
+    block('.card', 36, 3);
+    block('.floor', 34, 0);
+    let seed = cols * 7919 + rows * 104729 + 1;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const W = [4, 20, 28], S = [2, 9, 12], F = [1, 7, 9], C = [3, 6.5, 8];   // seaweed, scallop, starfish, snail
+    const kinds = [W, S, F, C, S, W, F, S, C, W, S, F, C, W, S, F];
+    let open = cols * rows;
+    for (const [x0, y0, x1, y1] of avoid) open -= Math.max(0, Math.min(x1, cols) - Math.max(x0, 0)) * Math.max(0, Math.min(y1, rows) - Math.max(y0, 0));
+    const want = Math.max(4, Math.min(DECO, Math.round(open / 6500)));
+    const placed = [];
+    for (const [kind, lo, hi] of kinds.slice(0, want)) {
+      const size = lo + rnd() * (hi - lo);
+      const reach = kind === 4 ? size * 0.9 : size + 1;
+      // Of 30 random spots that fit, take the one furthest from everything already placed,
+      // so they spread out evenly.
+      let best = null, bestGap = -1;
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const x = Math.round(reach + rnd() * (cols - 2 * reach));
+        const y = Math.round(reach + rnd() * (rows - 2 * reach));
+        if (avoid.some(([x0, y0, x1, y1]) => x > x0 - reach && x < x1 + reach && y > y0 - reach && y < y1 + reach)) continue;
+        const gap = Math.min(1e9, ...placed.map((o) => Math.hypot(o.x - x, o.y - y) - o.reach - reach));
+        if (gap > bestGap) { best = { x, y }; bestGap = gap; }
+      }
+      if (best && bestGap > 4) placed.push({ kind, size, reach, ...best, turn: rnd() * Math.PI * 2, colours: Math.floor(rnd() * 3), seed: rnd() });
+    }
+    // Seaweed last, so its blades lie over anything they reach.
+    placed.sort((a, b) => (a.kind === 4) - (b.kind === 4));
+    decoData.fill(0);
+    deco2Data.fill(0);
+    placed.forEach((d, i) => {
+      decoData.set([d.x, d.y, d.turn, d.kind], i * 4);
+      deco2Data.set([Math.round(d.size), d.kind === 3 || d.kind === 4 ? d.colours % 2 : d.colours, d.seed, 0], i * 4);
+    });
+  }
+
   // Canvas size follows the window, one canvas pixel per sprite pixel.
   function resize() {
     scale = parseFloat(getComputedStyle(root).getPropertyValue('--s')) || 3;
@@ -319,6 +491,7 @@ void main() {
     while (fish.length < want) fish.push(makeFish(fish.length));
     fish.length = want;
     fish.sort((p, q) => p.depth - q.depth);
+    placeDecos();
   }
 
   // Each fish wanders: drifting turns, changes of pace, steering back in from the edges.
@@ -379,6 +552,9 @@ void main() {
     gl.uniform1f(final.loc.uTime, clock);
     gl.uniform4fv(final.loc.uFish, fishData);
     gl.uniform4fv(final.loc.uKind, kindData);
+    gl.uniform4fv(final.loc.uDeco, decoData);
+    gl.uniform4fv(final.loc.uDeco2, deco2Data);
+    gl.uniform1f(final.loc.uCurrent, current);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
@@ -397,6 +573,8 @@ void main() {
     if (!gl && !setup()) return;     // no WebGL 2: the plain turquoise background stays
     running = true;
     resize();
+    // The card changes size once its font arrives: lay the floor out again then.
+    document.fonts.ready.then(() => { if (gl) { placeDecos(); if (calm && running) draw(); } });
     if (calm) { draw(); return; }
     last = 0;
     raf = requestAnimationFrame(tick);
