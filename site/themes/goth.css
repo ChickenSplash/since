@@ -1,0 +1,85 @@
+/* Pastel goth: the same page in lilac, with skulls for paw prints, cobwebs, a bat,
+   gravestones and a coffin. */
+
+:root[data-theme="goth"] {
+  --page: #cbb2ee;
+  --floor: #7a56b8;
+  --accent: #8a55d4;
+  --cream: #f8f2ff;
+  --blush: #ebdfff;
+  --ink: #2a1a3d;
+  --ink-soft: #77599c;
+  --line: #241631;
+  --shadow: rgb(74 40 130 / .45);
+  --chip-shade: #d6c3f7;
+  --floor-light: #d9c6ff;
+  --digit-1: #fff;
+  --digit-2: #e4d4ff;
+  --digit-3: #c6a8f7;
+  --digit-4: #a57fe8;
+  --tile: url("../img/tile-goth.png");
+  --kitten: url("../img/kitten-black.png");
+}
+
+[data-theme="goth"] [data-only~="goth"] { display: block; }
+
+/* Goth doughnut, cake (with a blueberry on top) and walking cat are the same art in purple. */
+[data-theme="goth"] .icon { background-image: url("../img/cafe-goth.png"); }
+[data-theme="goth"] .catto { background-image: url("../img/catto-goth.png"); }
+/* The two orange cats turn white and grey. */
+[data-theme="goth"] .chubby { background-image: url("../img/chubby-goth.png"); }
+[data-theme="goth"] .peek { background-image: url("../img/peek-goth.png"); }
+
+/* Goth hearts are black and white. */
+[data-theme="goth"] .hearts i:nth-child(odd), [data-theme="goth"] .pop:nth-of-type(odd),
+[data-theme="goth"] .since::before, [data-theme="goth"] .since::after { filter: brightness(0); }
+[data-theme="goth"] .hearts i:nth-child(even), [data-theme="goth"] .pop:nth-of-type(even) { filter: brightness(0) invert(1); }
+[data-theme="goth"] .beat { filter: hue-rotate(270deg) saturate(.8); }
+
+/* Cobwebs in the top corners and a bat on its rounds. */
+.web {
+  position: fixed;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: calc(128 * var(--i));
+  height: calc(128 * var(--i));
+  background: url("../img/web.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.web.right { left: auto; right: 0; transform: scaleX(-1); }
+
+/* The bat's sheet: 4 frames of 32px. It crosses the top of the page and comes back. */
+.bat {
+  position: fixed;
+  z-index: 0;
+  top: calc(26 * var(--s));
+  left: calc(-32 * var(--s));
+  width: calc(32 * var(--s));
+  height: calc(32 * var(--s));
+  background-image: url("../img/bat.png");
+  background-size: calc(128 * var(--s)) calc(32 * var(--s));
+  pointer-events: none;
+  animation: flap .5s steps(4) infinite, fly 38s linear infinite alternate, swoop 3.2s ease-in-out infinite alternate;
+}
+@keyframes flap  { to { background-position: calc(-128 * var(--s)) 0; } }
+@keyframes fly   { to { left: 100%; } }
+@keyframes swoop { to { margin-top: calc(10 * var(--s)); } }
+
+/* Gravestones and a coffin take the yarn's place in the goth theme. */
+.grave {
+  width: calc(16 * var(--s));
+  height: calc(16 * var(--s));
+  background-size: 100% 100%;
+}
+.grave.cross { left: calc(31 * var(--s)); margin-bottom: calc(-1 * var(--s)); background-image: url("../img/grave-cross.png"); }
+.grave.skull { right: calc(52 * var(--s)); background-image: url("../img/grave-skull.png"); }
+.coffin {
+  right: calc(18 * var(--s));
+  width: calc(32 * var(--s));
+  height: calc(32 * var(--s));
+  margin-bottom: calc(-1 * var(--s));
+  background-image: url("../img/coffin.png");
+  background-size: 100% 100%;
+}

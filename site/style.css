@@ -1,4 +1,5 @@
-/* Since page: cosy pink pixel art.
+/* Since page: cosy pixel art. This file is the page and its first theme, cute (pink);
+   the other themes are in themes/, each overriding the colours and swapping art.
    Everything is sized in whole screen pixels so the art stays crisp:
    --u  the spacing unit
    --t  one pixel of the small text (Jersey 10 draws 3 pixels in 56 units of font-size)
@@ -17,10 +18,9 @@
   --s: 3px;
   --i: 1px;
 
-  --pink: #ffc4d9;
-  --pink-light: #ffd6e5;
-  --pink-deep: #ff8fb8;
-  --rose: #e85d92;
+  --page: #ffc4d9;
+  --floor: #ff8fb8;
+  --accent: #e85d92;
   --cream: #fff8f0;
   --blush: #ffe3ee;
   --ink: #4a2536;
@@ -35,50 +35,6 @@
   --digit-4: #ff7fb0;
   --tile: url("img/tile.png");
   --kitten: url("img/kitten-beige.png");
-}
-
-/* The second theme, pastel goth: the same page in lilac, with skulls for paw prints. */
-:root[data-theme="goth"] {
-  --pink: #cbb2ee;
-  --pink-light: #dccbf5;
-  --pink-deep: #7a56b8;
-  --rose: #8a55d4;
-  --cream: #f8f2ff;
-  --blush: #ebdfff;
-  --ink: #2a1a3d;
-  --ink-soft: #77599c;
-  --line: #241631;
-  --shadow: rgb(74 40 130 / .45);
-  --chip-shade: #d6c3f7;
-  --floor-light: #d9c6ff;
-  --digit-1: #fff;
-  --digit-2: #e4d4ff;
-  --digit-3: #c6a8f7;
-  --digit-4: #a57fe8;
-  --tile: url("img/tile-goth.png");
-  --kitten: url("img/kitten-black.png");
-}
-
-/* The third theme, mermaid: turquoise water over a sea floor (drawn by sea.js on a canvas),
-   bubbles in place of hearts, and shells, a starfish and seaweed on the floor. */
-:root[data-theme="mermaid"] {
-  --pink: #2eb7b5;
-  --pink-light: #aaede2;
-  --pink-deep: #14808d;
-  --rose: #0f8a93;
-  --cream: #f0fffb;
-  --blush: #d2f6ef;
-  --ink: #0f3940;
-  --ink-soft: #3a8f96;
-  --line: #0c3138;
-  --shadow: rgb(9 70 82 / .5);
-  --chip-shade: #b2ebe1;
-  --floor-light: #aaede2;
-  --digit-1: #fff;
-  --digit-2: #ffdcee;
-  --digit-3: #d2d0ff;
-  --digit-4: #8de8df;
-  --tile: none;
 }
 
 /* Each step is the largest size whose whole page fits that window without scrolling. */
@@ -99,7 +55,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
-  background-color: var(--pink);
+  background-color: var(--page);
   background-image:
     linear-gradient(90deg, rgb(255 255 255 / .28) 50%, transparent 50%),
     linear-gradient(rgb(255 255 255 / .28) 50%, transparent 50%);
@@ -191,54 +147,10 @@ body::before {
   to   { transform: translateY(-105vh); }
 }
 
-/* Goth only: cobwebs in the top corners and a bat on its rounds. */
-.web, .bat, .grave, .coffin, .sea, .starfish, .shell, .seaweed { display: none; }
-[data-theme="goth"] :is(.web, .bat, .grave, .coffin) { display: block; }
-[data-theme="mermaid"] :is(.sea, .starfish, .shell, .seaweed) { display: block; }
-:is([data-theme="goth"], [data-theme="mermaid"]) .yarn { display: none; }
-
-/* Goth doughnut, cake (with a blueberry on top) and walking cat are the same art in purple. */
-[data-theme="goth"] .icon { background-image: url("img/cafe-goth.png"); }
-[data-theme="goth"] .catto { background-image: url("img/catto-goth.png"); }
-/* The two orange cats turn white and grey. */
-[data-theme="goth"] .chubby { background-image: url("img/chubby-goth.png"); }
-[data-theme="goth"] .peek { background-image: url("img/peek-goth.png"); }
-
-/* Goth hearts are black and white. */
-[data-theme="goth"] .hearts i:nth-child(odd), [data-theme="goth"] .pop:nth-of-type(odd),
-[data-theme="goth"] .since::before, [data-theme="goth"] .since::after { filter: brightness(0); }
-[data-theme="goth"] .hearts i:nth-child(even), [data-theme="goth"] .pop:nth-of-type(even) { filter: brightness(0) invert(1); }
-[data-theme="goth"] .beat { filter: hue-rotate(270deg) saturate(.8); }
-
-.web {
-  position: fixed;
-  z-index: 0;
-  top: 0;
-  left: 0;
-  width: calc(128 * var(--i));
-  height: calc(128 * var(--i));
-  background: url("img/web.png") 0 0 / 100% 100% no-repeat;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
-.web.right { left: auto; right: 0; transform: scaleX(-1); }
-
-/* The bat's sheet: 4 frames of 32px. It crosses the top of the page and comes back. */
-.bat {
-  position: fixed;
-  z-index: 0;
-  top: calc(26 * var(--s));
-  left: calc(-32 * var(--s));
-  width: calc(32 * var(--s));
-  height: calc(32 * var(--s));
-  background-image: url("img/bat.png");
-  background-size: calc(128 * var(--s)) calc(32 * var(--s));
-  pointer-events: none;
-  animation: flap .5s steps(4) infinite, fly 38s linear infinite alternate, swoop 3.2s ease-in-out infinite alternate;
-}
-@keyframes flap  { to { background-position: calc(-128 * var(--s)) 0; } }
-@keyframes fly   { to { left: 100%; } }
-@keyframes swoop { to { margin-top: calc(10 * var(--s)); } }
+/* Decorations that belong to one theme carry data-only="<theme>" and are hidden in the others.
+   The cute theme's are shown here; each theme's own stylesheet in themes/ shows the rest. */
+[data-only] { display: none; }
+[data-theme="cute"] [data-only~="cute"] { display: block; }
 
 .stage {
   position: relative;
@@ -350,8 +262,8 @@ body::before {
   z-index: 1;
   color: var(--line);
   text-shadow:
-    0 var(--o) var(--rose),
-    0 calc(2 * var(--o)) var(--rose),
+    0 var(--o) var(--accent),
+    0 calc(2 * var(--o)) var(--accent),
     var(--o) 0 var(--line), calc(-1 * var(--o)) 0 var(--line),
     0 calc(-1 * var(--o)) var(--line),
     var(--o) calc(-1 * var(--o)) var(--line), calc(-1 * var(--o)) calc(-1 * var(--o)) var(--line),
@@ -399,7 +311,7 @@ body::before {
   gap: calc(5 * var(--u));
   margin-top: calc(11 * var(--u));
   font-size: calc(var(--t) * 112 / 3);
-  color: var(--rose);
+  color: var(--accent);
   text-shadow: calc(2 * var(--u)) calc(2 * var(--u)) 0 var(--blush);
 }
 .beat {
@@ -461,7 +373,7 @@ body::before {
   z-index: 1;
   flex: none;
   height: calc(12 * var(--s));
-  background-color: var(--pink-deep);
+  background-color: var(--floor);
   background-image:
     linear-gradient(var(--line) 0 var(--s), var(--floor-light) var(--s) calc(2 * var(--s)), transparent calc(2 * var(--s))),
     linear-gradient(90deg, rgb(255 255 255 / .22) 50%, transparent 50%);
@@ -483,65 +395,6 @@ body::before {
   background-image: url("img/yarn.png");
   background-size: 100% 100%;
 }
-/* Gravestones and a coffin take the yarn's place in the goth theme. */
-.grave {
-  width: calc(16 * var(--s));
-  height: calc(16 * var(--s));
-  background-size: 100% 100%;
-}
-.grave.cross { left: calc(31 * var(--s)); margin-bottom: calc(-1 * var(--s)); background-image: url("img/grave-cross.png"); }
-.grave.skull { right: calc(52 * var(--s)); background-image: url("img/grave-skull.png"); }
-.coffin {
-  right: calc(18 * var(--s));
-  width: calc(32 * var(--s));
-  height: calc(32 * var(--s));
-  margin-bottom: calc(-1 * var(--s));
-  background-image: url("img/coffin.png");
-  background-size: 100% 100%;
-}
-
-/* ---- mermaid -------------------------------------------------------- */
-
-/* The sea: one canvas pixel per sprite pixel, scaled up by sea.js without smoothing. */
-.sea {
-  position: fixed;
-  z-index: 0;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
-[data-theme="mermaid"] body::before { display: none; }
-
-/* Bubbles float up in place of the hearts, and pop out where you click. */
-[data-theme="mermaid"] .hearts i { --k: var(--s) !important; width: calc(8 * var(--k)); background-image: url("img/bubble.png"); }
-[data-theme="mermaid"] .hearts i:nth-child(3n) { --k: calc(2 * var(--s)) !important; }
-[data-theme="mermaid"] .pop { width: calc(8 * var(--s)); background-image: url("img/bubble.png"); }
-[data-theme="mermaid"] .icon { background-image: url("img/cafe-sea.png"); }
-[data-theme="mermaid"] .catto { background-image: url("img/catto-sea.png"); }
-
-.starfish, .shell {
-  width: calc(16 * var(--s));
-  height: calc(16 * var(--s));
-  background-size: 100% 100%;
-}
-.starfish { left: calc(31 * var(--s)); margin-bottom: calc(-2 * var(--s)); background-image: url("img/starfish.png"); }
-.shell { right: calc(52 * var(--s)); margin-bottom: calc(-2 * var(--s)); background-image: url("img/shell.png"); }
-
-/* Seaweed: 4 frames of 16 by 32, swaying. The second clump is mirrored and out of step. */
-.seaweed {
-  right: calc(26 * var(--s));
-  width: calc(16 * var(--s));
-  height: calc(32 * var(--s));
-  margin-bottom: calc(-1 * var(--s));
-  background-image: url("img/seaweed.png");
-  background-size: calc(64 * var(--s)) calc(32 * var(--s));
-  animation: sway 2.4s steps(4) infinite;
-}
-.seaweed.back { right: calc(16 * var(--s)); transform: scaleX(-1); animation-delay: -1.2s; }
-@keyframes sway { to { background-position: calc(-64 * var(--s)) 0; } }
 
 /* The white cat's sheet: 8 frames of 40px, feet 11px above the frame's bottom edge.
    Top row eyes open, bottom row the same frames mid-blink. */
@@ -567,7 +420,7 @@ body::before {
   font: inherit;
   line-height: 1;
   text-decoration: none;
-  text-shadow: var(--u) var(--u) 0 var(--rose);
+  text-shadow: var(--u) var(--u) 0 var(--accent);
   cursor: url("img/cursor.png") 1 1, pointer;
 }
 .credits { right: calc(4 * var(--u)); }

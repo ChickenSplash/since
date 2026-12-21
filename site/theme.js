@@ -1,6 +1,32 @@
-// Runs before the page is drawn. Each visit gets one of the three themes at random:
-// "cute" (no attribute), "goth" or "mermaid". since.js looks after the button that swaps them.
-{
-  const pick = ['cute', 'goth', 'mermaid'][Math.floor(Math.random() * 3)];
-  if (pick !== 'cute') document.documentElement.dataset.theme = pick;
+// Runs in the head, before the page is drawn.
+//
+// The page's themes, in the order the word on the floor steps through them. To add a theme:
+//   1. a line here (id, and the word the switch shows for it),
+//   2. themes/<id>.css, linked from index.html: its colours under :root[data-theme="<id>"],
+//      its art swaps, and [data-theme="<id>"] [data-only~="<id>"] { display: block; },
+//   3. data-only="<id>" on any decoration in index.html that only that theme shows,
+//   4. if it has scenery animated in script, a file that calls whileTheme() (see sea.js).
+const THEMES = [
+  { id: 'cute', word: 'cute' },
+  { id: 'goth', word: 'gothic' },
+  { id: 'mermaid', word: 'mermaid' },
+];
+
+// Each visit gets one at random. Nothing is remembered.
+document.documentElement.dataset.theme = THEMES[Math.floor(Math.random() * THEMES.length)].id;
+
+// Calls start() when theme id comes on and stop() when it goes off, so scenery drawn in script
+// costs nothing while another theme is showing.
+function whileTheme(id, start, stop) {
+  const root = document.documentElement;
+  let on = false;
+  const sync = () => {
+    const now = root.dataset.theme === id;
+    if (now !== on) {
+      on = now;
+      (on ? start : stop)();
+    }
+  };
+  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  sync();
 }

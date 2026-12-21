@@ -72,27 +72,20 @@ setInterval(update, 1000);
 
 // ---- decoration only from here on ------------------------------------
 
-// The word on the left of the floor moves on to the next theme: cute, gothic, mermaid and round again.
-// Nothing is remembered: theme.js picks one at random on every visit.
+// The word on the left of the floor names the next theme (THEMES, in theme.js) and moves to it.
+// The browser's bar takes the theme's page colour.
 {
-  const themes = [
-    { id: 'cute', word: 'cute', colour: '#ffc4d9' },
-    { id: 'goth', word: 'gothic', colour: '#cbb2ee' },
-    { id: 'mermaid', word: 'mermaid', colour: '#2eb7b5' },
-  ];
   const root = document.documentElement;
   const button = $('switch');
   const colour = document.querySelector('meta[name="theme-color"]');
-  const current = () => Math.max(0, themes.findIndex((t) => t.id === (root.dataset.theme || 'cute')));
+  const next = () => THEMES[(THEMES.findIndex((t) => t.id === root.dataset.theme) + 1) % THEMES.length];
   const show = () => {
-    const now = themes[current()], next = themes[(current() + 1) % themes.length];
-    button.textContent = next.word;
-    button.setAttribute('aria-label', `Switch to the ${next.word} theme`);
-    colour.content = now.colour;
+    button.textContent = next().word;
+    button.setAttribute('aria-label', `Switch to the ${next().word} theme`);
+    colour.content = getComputedStyle(root).getPropertyValue('--page').trim();
   };
   button.addEventListener('click', () => {
-    const next = themes[(current() + 1) % themes.length];
-    if (next.id === 'cute') delete root.dataset.theme; else root.dataset.theme = next.id;
+    root.dataset.theme = next().id;
     show();
   });
   button.hidden = false;
