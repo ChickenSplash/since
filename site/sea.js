@@ -1,63 +1,124 @@
-// The mermaid theme's background: looking down through turquoise water at the light it
-// throws on the sea floor (caustics), with fish swimming between the surface and the floor.
-// Everything is drawn by one WebGL shader on a canvas with one pixel per sprite pixel (--s),
-// scaled up without smoothing, so it lines up with the rest of the pixel art.
+// The mermaid theme's background: looking down through turquoise water at the sea floor,
+// with fish swimming between the surface and the floor.
+//
+// The light on the floor (the caustics) is worked out the way water makes it. The surface is a
+// sum of travelling waves, each moving at the speed real water waves of its length move (longer
+// waves faster). Sunlight bends where it enters the water, so a grid of light rays is drawn
+// bent by the surface's slope onto the floor: where the curved surface focuses rays together the
+// floor gets bright lines, where it spreads them the floor is dim. That is pass 1, drawn into a
+// texture at twice the canvas's resolution and added up. Pass 2 averages it back down to the
+// canvas, one canvas pixel per sprite pixel (--s), picks colours from a small palette and draws
+// the fish and their shadows. The canvas is scaled up without smoothing, so it lines up with
+// the rest of the pixel art. Needs WebGL 2; without it the plain turquoise background stays.
 // Nothing runs unless the mermaid theme is showing.
 {
   const root = document.documentElement;
   const canvas = document.getElementById('sea');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const MAX = 12;           // most fish the shader draws
-  const FPS = 20;           // a low frame rate keeps the pixel art feel and saves battery
+  const MAX = 12;       // most fish the shader draws
+  const FPS = 24;       // low enough to keep a pixel art feel and save battery
+  const WAVES = 12;
+  const SS = 2;         // light texture pixels per canvas pixel, each way
+  const GAIN = 8;       // light is stored divided by this, so an 8-bit texture holds 8 times the average
 
-  const VERT = `
-attribute vec2 a;
+  // ---- the water surface --------------------------------------------------
+  // Fixed seed, so the water has the same character on every visit.
+  const waves = new Float32Array(WAVES * 4), waves2 = new Float32Array(WAVES * 4);
+  let margin = 0;
+  {
+    let seed = 20260719;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const wind = rnd() * Math.PI * 2;
+    const G = 30;                  // sets how fast waves travel, in sea pixels per second squared
+    let focus = 0;
+    const list = [];
+    for (let i = 0; i < WAVES; i++) {
+      const length = 14 * Math.pow(60 / 14, rnd());             // wavelength, sea pixels
+      const k = (Math.PI * 2) / length;
+      const angle = wind + (rnd() + rnd() + rnd() - 1.5) * 4.0;  // mostly with the wind
+      const f = 0.4 + rnd();                                      // how strongly it focuses light
+      focus += f;
+      list.push({ k, angle, f, omega: Math.sqrt(G * k), phase: rnd() * Math.PI * 2 });
+    }
+    // Scale so the waves together bend light just past the point where rays cross: thin bright
+    // lines rather than soft blobs.
+    const strength = 4.5 / focus;
+    list.forEach((w, i) => {
+      const a = (w.f * strength) / w.k;   // how far this wave shifts light on the floor, at most
+      margin += a;
+      waves.set([Math.cos(w.angle), Math.sin(w.angle), w.k, a], i * 4);
+      waves2.set([w.omega, w.phase, 0, 0], i * 4);
+    });
+    margin = Math.ceil(margin) + 2;
+  }
+
+  // ---- pass 1: light rays onto the floor -------------------------------------
+  // One triangle strip per row of a grid of rays, the rows joined by repeated vertices. Each
+  // vertex is moved to where its ray lands; it carries the light's density there, which is the
+  // grid cell's area before bending divided by its area after (1 / determinant).
+  const RAY_VERT = `#version 300 es
+precision highp float;
+#define NW ${WAVES}
+uniform int uCols;            // grid points across
+uniform vec2 uOrigin;         // the grid's top left, in sea pixels
+uniform vec2 uView;           // canvas size in sea pixels
+uniform float uTime;
+uniform vec4 uWave[NW];       // direction, wavenumber, light shift
+uniform vec4 uWave2[NW];      // angular speed, phase
+out float vLight;
+void main() {
+  int rowLength = 2 * uCols + 2;
+  int row = gl_VertexID / rowLength;
+  int j = clamp(gl_VertexID % rowLength - 1, 0, 2 * uCols - 1);
+  vec2 x = uOrigin + vec2(float(j / 2), float(row + j % 2));
+  vec2 shift = vec2(0.0);
+  float hxx = 0.0, hxy = 0.0, hyy = 0.0;
+  for (int i = 0; i < NW; i++) {
+    vec4 w = uWave[i];
+    float th = w.z * dot(w.xy, x) - uWave2[i].x * uTime + uWave2[i].y;
+    shift += w.w * w.xy * cos(th);
+    float c = -w.w * w.z * sin(th);
+    hxx += c * w.x * w.x; hxy += c * w.x * w.y; hyy += c * w.y * w.y;
+  }
+  float det = (1.0 + hxx) * (1.0 + hyy) - hxy * hxy;
+  vLight = min(1.0 / max(abs(det), 0.05), 16.0);
+  gl_Position = vec4((x + shift) / uView * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+  const RAY_FRAG = `#version 300 es
+precision highp float;
+in float vLight;
+out vec4 o;
+void main() { o = vec4(vLight / ${GAIN.toFixed(1)}); }`;
+
+  // ---- pass 2: palette, fish and shadows --------------------------------------
+  const FULL_VERT = `#version 300 es
+in vec2 a;
 void main() { gl_Position = vec4(a, 0.0, 1.0); }`;
 
-  const FRAG = `
+  const FRAG = `#version 300 es
 precision highp float;
 #define MAXF ${MAX}
 uniform vec2 uRes;          // canvas size in sea pixels
 uniform float uTime;
+uniform sampler2D uLight;   // pass 1, ${SS} by ${SS} texels per sea pixel
 uniform vec4 uFish[MAXF];   // x, y, heading, tail phase
 uniform vec4 uKind[MAXF];   // length (0 = no fish), colours, depth 0..1, bend
+out vec4 outColour;
 
 // Ordered dither, 4 by 4.
 float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 
-vec2 hash2(vec2 p) {
-  p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
-  return fract(sin(p) * 43758.5453);
-}
 float hash1(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
-// Distance to the nearest edge between moving cells: the bright network of a caustic.
-float cells(vec2 x, float t) {
-  vec2 n = floor(x), f = fract(x);
-  float d1 = 9.0, d2 = 9.0;
-  for (int j = -1; j <= 1; j++)
-  for (int i = -1; i <= 1; i++) {
-    vec2 g = vec2(float(i), float(j));
-    vec2 o = hash2(n + g);
-    o = 0.5 + 0.4 * sin(t + 6.2831 * o);
-    vec2 r = g + o - f;
-    float d = dot(r, r);
-    if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) { d2 = d; }
-  }
-  return sqrt(d2) - sqrt(d1);
-}
-
-// Light on the floor, 0 (none) to about 1.5 (where two ripples cross).
-float caustic(vec2 p, float t) {
-  vec2 q = p / 34.0;
-  q += 0.22 * vec2(sin(q.y * 2.1 + t * 0.55), sin(q.x * 1.9 - t * 0.45));
-  float a = cells(q, t * 0.7);
-  vec2 q2 = q * 1.27 + vec2(5.3, 1.7) + 0.2 * vec2(sin(t * 0.37 + q.y * 2.7), cos(t * 0.31 + q.x * 2.3));
-  float b = cells(q2, -t * 0.6 + 2.0);
-  float la = 1.0 - smoothstep(0.0, 0.13, a);
-  float lb = 1.0 - smoothstep(0.0, 0.11, b);
-  return la * 0.8 + lb * 0.6;
+// The light reaching the floor at sea pixel p: 1 is average, a caustic line is 3 or more.
+float floorLight(vec2 p) {
+  ivec2 t = ivec2(p) * ${SS};
+  float sum = 0.0;
+  for (int y = 0; y < ${SS}; y++)
+  for (int x = 0; x < ${SS}; x++) sum += texelFetch(uLight, t + ivec2(x, y), 0).r;
+  return sum * ${GAIN.toFixed(1)} / ${(SS * SS).toFixed(1)};
 }
 
 // The water's colours, darkest first.
@@ -107,7 +168,6 @@ float fishPart(vec2 p, vec4 f, vec4 k) {
   }
   return 0.0;
 }
-
 // Fish colours: c = colour set, m = part, lit = caustic light on it.
 vec3 fishColour(float c, float m, float lit) {
   vec3 body, light, spot, fin, line;
@@ -137,11 +197,11 @@ void main() {
   float t = uTime;
   float dither = bayer4(p) - 0.5;
 
-  float c = caustic(p, t);
+  float c = floorLight(p);
   // A slow swell of lighter and darker water, so the floor is not flat.
   float swell = 0.5 + 0.5 * sin(p.x * 0.011 + p.y * 0.007 + t * 0.08) * sin(p.y * 0.013 - p.x * 0.004 - t * 0.06);
 
-  // Fish shadows on the floor: no caustic light there.
+  // Fish shadows on the floor: they block the light.
   float shade = 0.0;
   for (int i = 0; i < MAXF; i++) {
     vec4 k = uKind[i];
@@ -149,7 +209,7 @@ void main() {
     if (fishPart(p - off, uFish[i], k) > 0.5) shade = 1.0;
   }
 
-  float level = 2.1 + swell * 0.9 + (1.0 - shade) * c * 2.6 - shade * 1.0;
+  float level = 1.25 + swell * 0.7 + mix(c, 0.0, shade) * 1.15 - shade * 0.6;
   vec3 col = sea(clamp(floor(level + dither * 0.45 + 0.5), 0.0, 6.0));
 
   // Fish, deepest first, so higher ones swim over them. Each gets a one-pixel outline.
@@ -162,22 +222,20 @@ void main() {
       if (edge > 0.5) col = fishColour(k.y, 0.0, 0.0);
       continue;
     }
-    vec3 fc = fishColour(k.y, m, c + dither * 0.3);
-    if (m > 1.5 && m < 2.5) fc = mix(fc, col, 0.15);     // fins are a little see-through
+    vec3 fc = fishColour(k.y, m, (c - 1.8) * 0.5 + dither * 0.3 + 0.5);
+    if (m > 1.5 && m < 2.5) fc = mix(fc, col, 0.15);   // fins are a little see-through
     col = mix(fc, sea(2.0), 0.16 * (1.0 - k.z));       // deeper fish are bluer
   }
-  gl_FragColor = vec4(col, 1.0);
+  outColour = vec4(col, 1.0);
 }`;
 
-  let gl = null, prog = null, loc = {}, raf = 0, running = false;
-  let cols = 0, rows = 0, scale = 3;
+  let gl = null, rays = null, final = null, light = null, frame = null, raf = 0, running = false;
+  let cols = 0, rows = 0, scale = 3, gridCols = 0, gridRows = 0;
   let fish = [];
-  let last = 0, lastDraw = 0, clock = Math.random() * 100;
+  let last = 0, lastDraw = 0, clock = Math.random() * 1000;
   const fishData = new Float32Array(MAX * 4), kindData = new Float32Array(MAX * 4);
 
-  function setup() {
-    gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, powerPreference: 'low-power' });
-    if (!gl) return false;
+  function program(vert, frag) {
     const compile = (type, src) => {
       const sh = gl.createShader(type);
       gl.shaderSource(sh, src);
@@ -185,24 +243,45 @@ void main() {
       if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
       return sh;
     };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vert));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, frag));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    const loc = {};
+    const n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) {
+      const name = gl.getActiveUniform(prog, i).name.replace(/\[0\]$/, '');
+      loc[name] = gl.getUniformLocation(prog, name);
+    }
+    return { prog, loc };
+  }
+
+  function setup() {
+    gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'low-power' });
+    if (!gl) return false;
     try {
-      prog = gl.createProgram();
-      gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
-      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
-      gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      rays = program(RAY_VERT, RAY_FRAG);
+      final = program(FULL_VERT, FRAG);
     } catch (e) {
       console.warn('sea:', e.message);
       gl = null;
       return false;
     }
-    gl.useProgram(prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const a = gl.getAttribLocation(prog, 'a');
+    const a = gl.getAttribLocation(final.prog, 'a');
     gl.enableVertexAttribArray(a);
     gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    for (const name of ['uRes', 'uTime', 'uFish', 'uKind']) loc[name] = gl.getUniformLocation(prog, name);
+    light = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, light);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    frame = gl.createFramebuffer();
+    gl.blendFunc(gl.ONE, gl.ONE);
+    cols = rows = 0;      // so resize() sizes the new texture
     return true;
   }
 
@@ -229,11 +308,17 @@ void main() {
     canvas.height = rows;
     canvas.style.width = `${cols * scale}px`;
     canvas.style.height = `${rows * scale}px`;
+    gridCols = cols + 2 * margin + 1;
+    gridRows = rows + 2 * margin;
+    gl.bindTexture(gl.TEXTURE_2D, light);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cols * SS, rows * SS, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, light, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     const want = Math.max(4, Math.min(MAX - 2, Math.round(cols * rows / 13000)));
     while (fish.length < want) fish.push(makeFish(fish.length));
     fish.length = want;
     fish.sort((p, q) => p.depth - q.depth);
-    if (gl) gl.viewport(0, 0, cols, rows);
   }
 
   // Each fish wanders: drifting turns, changes of pace, steering back in from the edges.
@@ -241,9 +326,9 @@ void main() {
     for (const f of fish) {
       f.turn += rand(-1, 1) * dt * 1.6;
       f.turn *= Math.pow(0.4, dt);
-      const margin = f.length * 1.2;
       // Near an edge, turn to face away from it (not towards the middle, where the card hides them).
-      const nx = (f.x < margin) - (f.x > cols - margin), ny = (f.y < margin) - (f.y > rows - margin);
+      const edge = f.length * 1.2;
+      const nx = (f.x < edge) - (f.x > cols - edge), ny = (f.y < edge) - (f.y > rows - edge);
       if (nx || ny) {
         let diff = Math.atan2(ny, nx) - f.a;
         diff = Math.atan2(Math.sin(diff), Math.cos(diff));
@@ -261,21 +346,44 @@ void main() {
   }
 
   function draw() {
+    // Pass 1: rays onto the floor, added up in the light texture.
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    gl.viewport(0, 0, cols * SS, rows * SS);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.useProgram(rays.prog);
+    gl.uniform1i(rays.loc.uCols, gridCols);
+    gl.uniform2f(rays.loc.uOrigin, -margin, -margin);
+    gl.uniform2f(rays.loc.uView, cols, rows);
+    gl.uniform1f(rays.loc.uTime, clock);
+    gl.uniform4fv(rays.loc.uWave, waves);
+    gl.uniform4fv(rays.loc.uWave2, waves2);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, gridRows * (2 * gridCols + 2));
+    gl.disable(gl.BLEND);
+
+    // Pass 2: the picture.
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, cols, rows);
     fishData.fill(0);
     kindData.fill(0);
     fish.forEach((f, i) => {
       fishData.set([Math.round(f.x), Math.round(f.y), f.a, f.phase], i * 4);
       kindData.set([f.length, f.colours, f.depth, -f.turn * 0.12], i * 4);
     });
-    gl.uniform2f(loc.uRes, cols, rows);
-    gl.uniform1f(loc.uTime, clock);
-    gl.uniform4fv(loc.uFish, fishData);
-    gl.uniform4fv(loc.uKind, kindData);
+    gl.useProgram(final.prog);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, light);
+    gl.uniform1i(final.loc.uLight, 0);
+    gl.uniform2f(final.loc.uRes, cols, rows);
+    gl.uniform1f(final.loc.uTime, clock);
+    gl.uniform4fv(final.loc.uFish, fishData);
+    gl.uniform4fv(final.loc.uKind, kindData);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  function frame(now) {
-    raf = requestAnimationFrame(frame);
+  function tick(now) {
+    raf = requestAnimationFrame(tick);
     if (now - lastDraw < 1000 / FPS - 2) return;
     const dt = Math.min((now - (last || now)) / 1000, 0.25);
     last = lastDraw = now;
@@ -286,12 +394,12 @@ void main() {
 
   function start() {
     if (running) return;
-    if (!gl && !setup()) return;     // no WebGL: the plain turquoise background stays
+    if (!gl && !setup()) return;     // no WebGL 2: the plain turquoise background stays
     running = true;
     resize();
     if (calm) { draw(); return; }
     last = 0;
-    raf = requestAnimationFrame(frame);
+    raf = requestAnimationFrame(tick);
   }
 
   function stop() {
@@ -299,8 +407,6 @@ void main() {
     cancelAnimationFrame(raf);
   }
 
-  const sync = () => (root.dataset.theme === 'mermaid' ? start() : stop());
-  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   addEventListener('resize', () => { if (running) { resize(); if (calm) draw(); } });
 
   // Fish dart away from a click or tap.
@@ -317,7 +423,7 @@ void main() {
   });
 
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stop(); gl = null; });
-  canvas.addEventListener('webglcontextrestored', sync);
+  canvas.addEventListener('webglcontextrestored', () => { if (root.dataset.theme === 'mermaid') start(); });
 
-  sync();
+  whileTheme('mermaid', start, stop);
 }
