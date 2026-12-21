@@ -8,7 +8,7 @@ Cats on the card and the floor (peeking calico, sleeping grey cat, chubby orange
   "Cute Pixel Animals". Pixel art by hoanglam.bk57 (simplepixelart.com)
   https://opengameart.org/content/cute-pixel-animals
   CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
-  Used unchanged.
+  Changes: two stray white pixels removed from the chubby cat's left side.
 
 Kitten on the big number, paw prints in the background, ball of yarn, page icon
   "Cats - Pixel Art" by peony
