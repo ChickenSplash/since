@@ -442,7 +442,7 @@ void main() {
     const kinds = [W, S, F, C, S, W, F, S, C, W, S, F, C, W, S, F];
     let open = cols * rows;
     for (const [x0, y0, x1, y1] of avoid) open -= Math.max(0, Math.min(x1, cols) - Math.max(x0, 0)) * Math.max(0, Math.min(y1, rows) - Math.max(y0, 0));
-    const want = Math.max(4, Math.min(DECO, Math.round(open / 6500)));
+    const want = Math.max(2, Math.min(DECO, Math.round(open / 13000)));
     const placed = [];
     for (const [kind, lo, hi] of kinds.slice(0, want)) {
       const size = lo + rnd() * (hi - lo);
