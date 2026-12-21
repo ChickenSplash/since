@@ -66,6 +66,15 @@ The occult theme
   page's other cats ("Cute Pixel Animals", "Catto and Doogydooge") recoloured, and the
   black kitten from "Cats - Pixel Art" above.
 
+The cottage theme
+  The meadow, its wildflowers, apple trees and rose bushes, the stepping-stone paths, the
+  picnic blanket, the strawberry bed, the drifting cloud shadows, the chimney smoke and the
+  butterflies are drawn live in code (garden.js). The thatched cottage, washing, fruit
+  baskets, books, teapot and cups, watering cans, strawberry plants, bumblebees,
+  strawberries, petals, dandelion seeds, floor basket and pile of books were drawn for this
+  page. Its cup of tea is the café sheet's cup ("cozy café icons") with the coffee made
+  tea, and its jar of jam was drawn for this page.
+
 Cobwebs in the top corners
   "Simple Spider Web" by SyntaxxOr
   https://opengameart.org/content/simple-spider-web

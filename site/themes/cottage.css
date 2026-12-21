@@ -1,0 +1,62 @@
+/* Cottage: a meadow with a thatched cottage, washing on the line, a picnic and wildflowers
+   (drawn by garden.js on a canvas), a linen card in honey and strawberry, bees beside "days",
+   dandelion seeds and petals drifting up in place of hearts, and a basket of strawberries,
+   a watering can and a pile of books with a cup of tea on the floor. */
+
+:root[data-theme="cottage"] {
+  --page: #8fbf6a;
+  --floor: #6f9a4c;
+  --accent: #d0465a;
+  --cream: #fffaf0;
+  --blush: #fbeccf;
+  --ink: #3d2a1e;
+  --ink-soft: #8a6a4a;
+  --line: #3d2a1e;
+  --shadow: rgb(46 80 34 / .45);
+  --chip-shade: #f0d9ac;
+  --floor-light: #b9d98a;
+  --digit-1: #fff;
+  --digit-2: #fff0c4;
+  --digit-3: #ffd77a;
+  --digit-4: #f4b04a;
+  /* Without the canvas: green gingham. */
+  --tile: none;
+}
+
+[data-theme="cottage"] [data-only~="cottage"] { display: block; }
+
+[data-theme="cottage"] body::before { display: none; }
+
+/* A cup of tea on the card, a jar of strawberry jam for months, the strawberry cake for years. */
+[data-theme="cottage"] .icon { background-image: url("../img/cafe-cottage.png"); }
+
+/* Bumblebees hover beside "days", and strawberries sit beside the date. */
+[data-theme="cottage"] .beat { background-image: url("../img/bee.png"); animation-duration: .6s; }
+[data-theme="cottage"] .since::before, [data-theme="cottage"] .since::after { background-image: url("../img/strawberry-small.png"); }
+
+/* Dandelion seeds and petals float up in place of the hearts, and petals scatter from a click. */
+[data-theme="cottage"] .hearts i { --k: var(--s) !important; width: calc(5 * var(--k)); height: calc(5 * var(--k)); background-image: url("../img/fluff.png"); }
+[data-theme="cottage"] .hearts i:nth-child(3n) { background-image: url("../img/petal.png"); }
+[data-theme="cottage"] .pop {
+  width: calc(5 * var(--s));
+  height: calc(5 * var(--s));
+  margin: calc(-2.5 * var(--s)) 0 0 calc(-2.5 * var(--s));
+  background-image: url("../img/petal.png");
+}
+
+/* On the floor: a pile of books with tea, a watering can, a big basket of strawberries. */
+.books, .watering-can {
+  width: calc(16 * var(--s));
+  height: calc(16 * var(--s));
+  background-size: 100% 100%;
+}
+.books { left: calc(31 * var(--s)); background-image: url("../img/books.png"); }
+.watering-can { right: calc(52 * var(--s)); margin-bottom: calc(-2 * var(--s)); background-image: url("../img/watering-can.png"); }
+.basket {
+  right: calc(18 * var(--s));
+  width: calc(32 * var(--s));
+  height: calc(32 * var(--s));
+  margin-bottom: calc(-1 * var(--s));
+  background-image: url("../img/basket.png");
+  background-size: 100% 100%;
+}

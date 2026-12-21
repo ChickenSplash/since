@@ -12,6 +12,7 @@ const THEMES = [
   { id: 'goth', word: 'gothic' },
   { id: 'mermaid', word: 'mermaid' },
   { id: 'occult', word: 'occult' },
+  { id: 'cottage', word: 'cottage' },
 ];
 
 // Each visit gets one at random. Nothing is remembered.
