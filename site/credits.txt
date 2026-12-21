@@ -27,6 +27,8 @@ White cat walking along the floor
   "Catto and Doogydooge" by Spring Spring
   https://opengameart.org/content/catto-and-doogydooge
   CC0 (public domain). The first eight frames of the cat's sheet.
+  Changes: eyes drawn open in every frame, with a second row of the same frames
+  mid-blink (the original blinked on every walk cycle).
 
 Hearts in the background, beside the date and on click
   "Pixel Hearts" by TokyoGeisha
@@ -49,6 +51,12 @@ The gothic theme
   are recoloured from pink to purple, and the cake's strawberry is redrawn as a blueberry.
   Its peeking cat and floor cat ("Cute Pixel Animals") have their orange fur
   recoloured grey.
+
+The mermaid theme
+  The sea floor, its caustic light and the fish are drawn live in code (sea.js), not
+  taken from any art pack. The bubbles, starfish, scallop shell and seaweed were drawn
+  for this page. Its doughnut ("cozy café icons") and walking cat ("Catto and Doogydooge")
+  are recoloured from pink to turquoise.
 
 Cobwebs in the top corners
   "Simple Spider Web" by SyntaxxOr

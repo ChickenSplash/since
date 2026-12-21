@@ -59,6 +59,28 @@
   --kitten: url("img/kitten-black.png");
 }
 
+/* The third theme, mermaid: turquoise water over a sea floor (drawn by sea.js on a canvas),
+   bubbles in place of hearts, and shells, a starfish and seaweed on the floor. */
+:root[data-theme="mermaid"] {
+  --pink: #2eb7b5;
+  --pink-light: #aaede2;
+  --pink-deep: #14808d;
+  --rose: #0f8a93;
+  --cream: #f0fffb;
+  --blush: #d2f6ef;
+  --ink: #0f3940;
+  --ink-soft: #3a8f96;
+  --line: #0c3138;
+  --shadow: rgb(9 70 82 / .5);
+  --chip-shade: #b2ebe1;
+  --floor-light: #aaede2;
+  --digit-1: #fff;
+  --digit-2: #ffdcee;
+  --digit-3: #d2d0ff;
+  --digit-4: #8de8df;
+  --tile: none;
+}
+
 /* Each step is the largest size whose whole page fits that window without scrolling. */
 @media (min-width: 560px) and (min-height: 710px)   { :root { --u: 2.5px; --t: 2px; --s: 3px; --i: 2px; } }
 @media (min-width: 600px) and (min-height: 830px)   { :root { --u: 3px; --t: 2px; --s: 4px; --i: 2px; } }
@@ -170,9 +192,10 @@ body::before {
 }
 
 /* Goth only: cobwebs in the top corners and a bat on its rounds. */
-.web, .bat, .grave, .coffin { display: none; }
+.web, .bat, .grave, .coffin, .sea, .starfish, .shell, .seaweed { display: none; }
 [data-theme="goth"] :is(.web, .bat, .grave, .coffin) { display: block; }
-[data-theme="goth"] .yarn { display: none; }
+[data-theme="mermaid"] :is(.sea, .starfish, .shell, .seaweed) { display: block; }
+:is([data-theme="goth"], [data-theme="mermaid"]) .yarn { display: none; }
 
 /* Goth doughnut, cake (with a blueberry on top) and walking cat are the same art in purple. */
 [data-theme="goth"] .icon { background-image: url("img/cafe-goth.png"); }
@@ -477,14 +500,58 @@ body::before {
   background-size: 100% 100%;
 }
 
-/* The white cat's sheet: 8 frames of 40px, feet 11px above the frame's bottom edge. */
+/* ---- mermaid -------------------------------------------------------- */
+
+/* The sea: one canvas pixel per sprite pixel, scaled up by sea.js without smoothing. */
+.sea {
+  position: fixed;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+[data-theme="mermaid"] body::before { display: none; }
+
+/* Bubbles float up in place of the hearts, and pop out where you click. */
+[data-theme="mermaid"] .hearts i { --k: var(--s) !important; width: calc(8 * var(--k)); background-image: url("img/bubble.png"); }
+[data-theme="mermaid"] .hearts i:nth-child(3n) { --k: calc(2 * var(--s)) !important; }
+[data-theme="mermaid"] .pop { width: calc(8 * var(--s)); background-image: url("img/bubble.png"); }
+[data-theme="mermaid"] .icon { background-image: url("img/cafe-sea.png"); }
+[data-theme="mermaid"] .catto { background-image: url("img/catto-sea.png"); }
+
+.starfish, .shell {
+  width: calc(16 * var(--s));
+  height: calc(16 * var(--s));
+  background-size: 100% 100%;
+}
+.starfish { left: calc(31 * var(--s)); margin-bottom: calc(-2 * var(--s)); background-image: url("img/starfish.png"); }
+.shell { right: calc(52 * var(--s)); margin-bottom: calc(-2 * var(--s)); background-image: url("img/shell.png"); }
+
+/* Seaweed: 4 frames of 16 by 32, swaying. The second clump is mirrored and out of step. */
+.seaweed {
+  right: calc(26 * var(--s));
+  width: calc(16 * var(--s));
+  height: calc(32 * var(--s));
+  margin-bottom: calc(-1 * var(--s));
+  background-image: url("img/seaweed.png");
+  background-size: calc(64 * var(--s)) calc(32 * var(--s));
+  animation: sway 2.4s steps(4) infinite;
+}
+.seaweed.back { right: calc(16 * var(--s)); transform: scaleX(-1); animation-delay: -1.2s; }
+@keyframes sway { to { background-position: calc(-64 * var(--s)) 0; } }
+
+/* The white cat's sheet: 8 frames of 40px, feet 11px above the frame's bottom edge.
+   Top row eyes open, bottom row the same frames mid-blink. */
 .catto {
   left: 0;
   width: calc(40 * var(--s));
   height: calc(40 * var(--s));
   margin-bottom: calc(-11 * var(--s));
   background-image: url("img/catto.png");
-  background-size: calc(320 * var(--s)) calc(40 * var(--s));
+  background-size: calc(320 * var(--s)) calc(80 * var(--s));
   will-change: transform;
 }
 

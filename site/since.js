@@ -72,21 +72,27 @@ setInterval(update, 1000);
 
 // ---- decoration only from here on ------------------------------------
 
-// The word on the left of the floor swaps between the two themes. Nothing is remembered:
-// theme.js picks one at random on every visit.
+// The word on the left of the floor moves on to the next theme: cute, gothic, mermaid and round again.
+// Nothing is remembered: theme.js picks one at random on every visit.
 {
+  const themes = [
+    { id: 'cute', word: 'cute', colour: '#ffc4d9' },
+    { id: 'goth', word: 'gothic', colour: '#cbb2ee' },
+    { id: 'mermaid', word: 'mermaid', colour: '#2eb7b5' },
+  ];
   const root = document.documentElement;
   const button = $('switch');
   const colour = document.querySelector('meta[name="theme-color"]');
+  const current = () => Math.max(0, themes.findIndex((t) => t.id === (root.dataset.theme || 'cute')));
   const show = () => {
-    const goth = root.dataset.theme === 'goth';
-    button.textContent = goth ? 'cute' : 'gothic';
-    button.setAttribute('aria-label', goth ? 'Switch to the cute theme' : 'Switch to the gothic theme');
-    colour.content = goth ? '#cbb2ee' : '#ffc4d9';
+    const now = themes[current()], next = themes[(current() + 1) % themes.length];
+    button.textContent = next.word;
+    button.setAttribute('aria-label', `Switch to the ${next.word} theme`);
+    colour.content = now.colour;
   };
   button.addEventListener('click', () => {
-    const goth = root.dataset.theme !== 'goth';
-    if (goth) root.dataset.theme = 'goth'; else delete root.dataset.theme;
+    const next = themes[(current() + 1) % themes.length];
+    if (next.id === 'cute') delete root.dataset.theme; else root.dataset.theme = next.id;
     show();
   });
   button.hidden = false;
@@ -114,17 +120,20 @@ if (!calm) {
 
 // The white cat patrols the floor: walks, stops for a tail swish, turns round at the edges.
 // Sheet frames: 0 to 3 standing, 4 to 7 walking, all facing right. It moves two sprite pixels a frame.
+// The sheet's second row is the same frames with the eyes half shut: one frame of it every few seconds is a blink.
 {
   const cat = $('catto');
-  let x = 0, facing = 1, frame = 0, restFor = 0;
+  let x = 0, facing = 1, frame = 0, restFor = 0, blinkIn = 20;
   const draw = (index) => {
     const s = spritePx();
     cat.style.backgroundPositionX = `${-40 * s * index}px`;
+    cat.style.backgroundPositionY = `${blinkIn === 0 ? -40 * s : 0}px`;
     cat.style.transform = `translateX(${x * s}px) scaleX(${facing})`;
   };
   const step = () => {
     const width = Math.floor(innerWidth / spritePx());
     frame++;
+    if (--blinkIn < 0) blinkIn = 20 + Math.floor(Math.random() * 27);
     if (restFor > 0) {
       restFor--;
       draw(frame % 4);
