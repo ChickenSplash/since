@@ -5,6 +5,7 @@ import { MODELS } from '../models/models.js';
 import { Sound, TRACKS } from '../sound/sound.js';
 import { Stage, LEVELS, guess } from '../draw/stage.js';
 import { Play } from '../play/play.js';
+import { Link } from '../net/link.js';
 import { chance } from '../play/looks.js';
 import { wardrobe } from '../play/wardrobe.js';
 import { today as now_, date, utc } from '../city/time.js';
@@ -76,6 +77,14 @@ const playing = (on) => { document.body.classList.toggle('playing', on); $('walk
 const me = new Play(stage, { told: (text) => { $('told').textContent = text; $('told').hidden = false; clearTimeout(quiet); quiet = setTimeout(() => { $('told').hidden = true; }, 2200); }, left: () => playing(false) });
 $('walk').onclick = () => { if (me.on) return me.stop(); play(false); wardrobe($('me'), look, (l) => { look = l; me.wear(l); }); playing(true); me.start(look); };
 
+// ---- the shared city ------------------------------------------------------------------------
+// Today, right now, from a server started with `npm run server`.
+const link = new Link(asked.get('server') ?? 'ws://localhost:3400', { shared: (town) => stage.share(town), alone: () => stage.share(null) });
+$('shared').onchange = (e) => {
+  if (!e.target.checked) { link.close(); stage.share(null); return; }
+  play(false); $('cycle').checked = state.cycle = false; $('live').checked = state.live = true; state.hour = utc(); setDay(today); link.open();
+};
+
 // ---- controls -------------------------------------------------------------------------------
 function setView(v) {
   me.stop(); forget();
@@ -115,7 +124,7 @@ addEventListener('resize', () => stage.size());
 
 // ---- running --------------------------------------------------------------------------------
 let before = performance.now(), frames = 0, since = before;
-window.work = { me, frames: 0, js: 0, sound, cityView, stage, renderer: stage.renderer, camera: () => stage.cam.camera };      // time spent in script, and a way in, for testing
+window.work = { me, link, frames: 0, js: 0, sound, cityView, stage, renderer: stage.renderer, camera: () => stage.cam.camera };      // time spent in script, and a way in, for testing
 function frame(now) {
   const began = performance.now();
   const dt = Math.min(0.1, (now - before) / 1000); if (state.playing) stage.paces = []; else stage.pace(now - before); before = now;
@@ -143,4 +152,5 @@ stage.quality(num('quality', guess())); $('live').checked = state.live; $('hour'
 $('mockDays').textContent = today;
 if (asked.has('bare')) $('hide').click();
 setDay(state.day); setView(state.view);
+if (asked.has('server')) $('shared').click();
 requestAnimationFrame(frame);

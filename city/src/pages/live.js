@@ -3,10 +3,13 @@
 import { Stage, LEVELS, guess } from '../draw/stage.js';
 import { today, utc } from '../city/time.js';
 import { Sound } from '../sound/sound.js';
+import { Link } from '../net/link.js';
 
 const $ = (id) => document.getElementById(id);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sound = new Sound('city/music/'), list = $('city-stats'), level = $('city-quality');
+// The residents are the server's, so everybody sees the same city. Without it, they are our own.
+const link = new Link(`${location.protocol.replace('http', 'ws')}//${location.host}/city/live`, { shared: (town) => stage.share(town), alone: () => stage.share(null) });
 let stage = null, raf = 0, before = 0, counted = 0, touched = false;
 
 // The card, the bar on the right and the floor cover some of the window: the city sits in what is left.
@@ -45,9 +48,12 @@ function start() {
     addEventListener('resize', () => { if (stage.on) arrange(); });
     window.cityTheme.stage = stage;
   }
-  stage.on = true; before = performance.now(); arrange(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+  stage.on = true; before = performance.now(); arrange(); link.open(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
 }
-function stop() { cancelAnimationFrame(raf); if (stage) { stage.on = false; stage.held.clear(); stage.forget(); } sound.setMusic(false); }
+// Nobody needs telling about a city they can't see.
+let asleep = 0;
+document.addEventListener('visibilitychange', () => { clearTimeout(asleep); if (!stage?.on) return; if (document.hidden) asleep = setTimeout(() => link.close(), 20000); else link.open(); });
+function stop() { cancelAnimationFrame(raf); clearTimeout(asleep); link.close(); if (stage) { stage.on = false; stage.held.clear(); stage.forget(); } sound.setMusic(false); }
 
 level.append(new Option('auto', 'auto'), ...LEVELS.map((q, k) => new Option(q.name.toLowerCase(), k)));
 level.addEventListener('change', () => { stage.auto = level.value === 'auto'; stage.paces = []; stage.slow = 0; stage.quality(stage.auto ? guess() : Number(level.value)); });
@@ -56,4 +62,4 @@ $('city-music').addEventListener('change', (e) => sound.setMusic(e.target.checke
 sound.changed = () => { $('city-music').checked = sound.music; };
 // The browser may have kept these ticked or not from before a reload.
 $('city-music').checked = false; $('city-meows').checked = true;
-window.cityTheme = { start, stop, sound };
+window.cityTheme = { start, stop, sound, link };

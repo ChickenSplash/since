@@ -52,6 +52,8 @@ export class Stage {
     return { camera, orbit, set: false };
   }
   get cam() { return this.cams[this.view]; }
+  // The residents are now somebody else's to move, or ours again: see CityView.share.
+  share(town) { this.forget(); this.city.share(town); }
 
   // ---- how hard to work -----------------------------------------------------------------------
   quality(n) {

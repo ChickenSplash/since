@@ -6,10 +6,13 @@
     "build": "esbuild src/pages/test.js --bundle --minify --format=iife --loader:.mp3=binary --outfile=dist/city.js",
     "build:live": "esbuild src/pages/live.js --bundle --minify --format=iife --loader:.mp3=binary --outfile=../site/city/app.js",
     "watch": "esbuild src/pages/test.js --bundle --format=iife --loader:.mp3=binary --outfile=dist/city.js --watch",
+    "server": "node --watch server/main.js",
+    "build:server": "esbuild server/main.js --bundle --minify --platform=node --format=cjs --outfile=dist/server.cjs",
     "test": "node --test test/"
   },
   "dependencies": {
-    "three": "^0.188.0"
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

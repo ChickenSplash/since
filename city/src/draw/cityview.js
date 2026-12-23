@@ -25,6 +25,9 @@ export class CityView {
     this.scene.add(this.clouds);
   }
 
+  // Hands the residents over to somebody else, such as the server (net/shared.js), or back to a town of our own.
+  share(town) { this.town = town ?? new Town(Math.floor(Math.random() * 1e9)); if (this.city) this.town.open(this.city, this.hour); this.owed = 1; }
+
   // growing: how many days a new building takes to rise (0 = at once)
   show(day, hour, { growing = 0, trees = true } = {}) {
     if (this.group) {
@@ -32,7 +35,7 @@ export class CityView {
       for (const o of this.group.children) drop(o);
     }
     const g = this.group = new THREE.Group();
-    const c = this.city = cityWithSites(day);
+    const c = this.city = cityWithSites(day); this.hour = hour;
     const plan = this.plan = layout(c, { trees }), map = new Map(), low = new Map();
     this.solid = null; this.middle = new THREE.Vector3(plan.middle.x, 0, plan.middle.z); this.radius = plan.radius;
     for (const item of plan.tiles) {
@@ -110,7 +113,7 @@ export class CityView {
 
   // facing: the way to turn anything that should look at the camera
   tick(t, facing, dt, hour, camera, height) {
-    this.now = t;
+    this.now = t; this.hour = hour;
     const eye = this.eye; eye.set(camera, height);
     this.high.update(eye); this.low.update(eye); eye.spare = 6;       // everything at once the first time
     this.bounces = this.bounces.filter(({ it, from }) => {

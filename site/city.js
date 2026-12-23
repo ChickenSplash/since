@@ -3,7 +3,7 @@
 // to look round, scroll or pinch to zoom, click anything for its name and a meow.
 //
 // The city itself is city/app.js (three.js and the city's code in one file, built from the
-// since-city project with "npm run build:live"). It is far bigger than the rest of the page, so
+// repo's city folder with "npm run build:live"). It is far bigger than the rest of the page, so
 // it is only fetched once this theme first comes on. Its sounds are listed in credits.txt.
 {
   let wanted = false, asked = false;

@@ -6,7 +6,7 @@ services:
     image: nginx:alpine
     container_name: since
     hostname: since
-    networks: [edge]
+    networks: [edge, city]
     restart: unless-stopped
     read_only: true
     tmpfs: [/var/cache/nginx, /var/run, /tmp]
@@ -14,7 +14,30 @@ services:
       - ./site:/usr/share/nginx/html:ro
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
 
+  # Runs the city's residents for everybody. Only the site can reach it, at /city/live (nginx.conf).
+  city:
+    build: { context: ./city, dockerfile: server/Dockerfile }
+    container_name: since-city
+    hostname: since-city
+    networks: [city]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    environment:
+      ORIGINS: https://since.chickensplash.dpdns.org
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3400/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
 networks:
+  city:
+    name: since-city
+    internal: true
   edge:
     name: edge
     external: true

@@ -18,6 +18,25 @@ export const HALVES = { car: 7.5, taxi: 7.5, van: 9.5, iceCreamVan: 9.5, milkFlo
 const turnTo = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * Math.min(1, k); };
 const titleOf = (l) => MODELS[l.model][1].replace(/ \(.*/, '').toLowerCase();
 
+// Everything about a resident that never changes, and somewhere to keep what does.
+export function resident(id, home) {
+  const furs = Object.keys(FURS), fur = furs[Math.floor(hash(id, 42) * furs.length)], ride = hash(id, 46), owl = hash(id, 57) < 0.07;
+  return {
+    id, fur, name: nameOf(id), look: `cat-${fur}-${EXTRAS[hash(id, 43) < 0.45 ? 0 : 1 + Math.floor(hash(id, 44) * (EXTRAS.length - 1))]}`,
+    a: JUMPERS[Math.floor(hash(id, 45) * JUMPERS.length)], sc: hash(id, 54) < 0.18 ? 0.68 : 0.94 + hash(id, 55) * 0.1,    // some are kittens
+    up: owl ? 17 + hash(id, 58) * 2 : 5.8 + hash(id, 58) * 3, bed: owl ? 4 + hash(id, 59) : 19.6 + hash(id, 59) * 3.6,
+    pace: 6 + hash(id, 52) * 3, off: 2.4 + hash(id, 51) * 1.9, phase: hash(id, 60) * 90, seed: hash(id, 48), paint: PAINT[Math.floor(hash(id, 47) * PAINT.length)],
+    ride: ride < 0.58 ? 'car' : ride < 0.7 ? 'taxi' : ride < 0.79 ? 'van' : ride < 0.86 ? 'milkFloat' : ride < 0.93 ? 'iceCreamVan' : 'bus',
+    home, seen: { name: null, level: 0, m: new Float32Array(16).fill(1, 15) }, x: 0, y: KERB, z: 0, r: 0, gone: 0,
+  };
+}
+// How many are doing what, for the figures on the page.
+export function census(cats) {
+  const n = { walking: 0, driving: 0, out: 0, inside: 0, napping: 0, home: 0 };
+  for (const c of cats) n[!c.at ? (c.car?.edge ? 'driving' : 'walking') : c.at.type === 'nap' ? 'napping' : c.at.type === 'spot' ? 'out' : c.at.lot.id === c.home ? 'home' : 'inside']++;
+  return n;
+}
+
 export class Town {
   constructor(seed = 1) {
     this.state = seed; this.now = 0; this.cats = []; this.cars = [];
@@ -49,17 +68,7 @@ export class Town {
     this.cats = this.city.residents.map((r) => this.move(r.id));
     for (const cat of this.cats) this.start(cat);
   }
-  move(id) {
-    const furs = Object.keys(FURS), fur = furs[Math.floor(hash(id, 42) * furs.length)], ride = hash(id, 46), owl = hash(id, 57) < 0.07;
-    return {
-      id, fur, name: nameOf(id), look: `cat-${fur}-${EXTRAS[hash(id, 43) < 0.45 ? 0 : 1 + Math.floor(hash(id, 44) * (EXTRAS.length - 1))]}`,
-      a: JUMPERS[Math.floor(hash(id, 45) * JUMPERS.length)], sc: hash(id, 54) < 0.18 ? 0.68 : 0.94 + hash(id, 55) * 0.1,    // some are kittens
-      up: owl ? 17 + hash(id, 58) * 2 : 5.8 + hash(id, 58) * 3, bed: owl ? 4 + hash(id, 59) : 19.6 + hash(id, 59) * 3.6,
-      pace: 6 + hash(id, 52) * 3, off: 2.4 + hash(id, 51) * 1.9, phase: hash(id, 60) * 90, seed: hash(id, 48), paint: PAINT[Math.floor(hash(id, 47) * PAINT.length)],
-      ride: ride < 0.58 ? 'car' : ride < 0.7 ? 'taxi' : ride < 0.79 ? 'van' : ride < 0.86 ? 'milkFloat' : ride < 0.93 ? 'iceCreamVan' : 'bus',
-      home: this.city.residents[id - 1].home, seen: { name: null, level: 0, m: new Float32Array(16).fill(1, 15) }, x: 0, y: KERB, z: 0, r: 0, gone: 0,
-    };
-  }
+  move(id) { return resident(id, this.city.residents[id - 1].home); }
   awake(cat, h = this.hour) { return cat.up < cat.bed ? h >= cat.up && h < cat.bed : h >= cat.up || h < cat.bed; }
 
   start(cat) {
@@ -338,9 +347,5 @@ export class Town {
     cat.y = p.cross ? (Math.min(cat.d, p.l - cat.d) > SIZE.pavement - cat.off ? GROUND : KERB) : p.oy + (p.y - p.oy) * k + (p.hop ? Math.sin(k * Math.PI) * 5 : 0);
     if (p.l > 0.5) { const r = Math.atan2(p.x - p.ox, p.z - p.oz); cat.r = dt ? turnTo(cat.r, r, dt * 9) : r; }
   }
-  count() {
-    const n = { walking: 0, driving: 0, out: 0, inside: 0, napping: 0, home: 0 };
-    for (const c of this.cats) n[!c.at ? (c.car?.edge ? 'driving' : 'walking') : c.at.type === 'nap' ? 'napping' : c.at.type === 'spot' ? 'out' : c.at.lot.id === c.home ? 'home' : 'inside']++;
-    return n;
-  }
+  count() { return census(this.cats); }
 }
