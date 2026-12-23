@@ -1,12 +1,12 @@
 # Since: the cat city
 
-A voxel city that gains one resident a day. It is the `city` theme of [since.chickensplash.dpdns.org](https://since.chickensplash.dpdns.org/city), and a test page for looking at any day, hour or model.
+A voxel city that gains one resident a day. It is the `city` theme of [the Since page](https://since.chickensplash.dpdns.org/city), and a test page for looking at any day, hour or model.
 
 ## Running it
 
 - `npm install`, then `npm run build` and open `index.html`.
 - `npm test` checks the city, the models, everybody's day and moving about by hand.
-- `npm run build:live` makes `dist/live.js`, which the [site](https://github.com/ChickenSplash/since) serves as `site/city/app.js`.
+- `npm run build:live` writes `../site/city/app.js`, the city the site serves. It goes live with the next deploy, see the [main README](../README.md).
 
 ## How it is laid out
 

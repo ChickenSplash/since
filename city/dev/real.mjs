@@ -4,7 +4,7 @@ const b = await puppeteer.launch({ browser: 'firefox', executablePath: '/usr/bin
 const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
 const walk = process.argv.includes('walk'), hour = walk ? 21 : 12;
 for (const x of process.argv.slice(2).filter((a) => a !== 'walk')) { const [day, q] = x.split(':');
-  await p.goto('about:blank'); await p.goto(`file:///home/ecorreia/Projects/Apps/since-city/index.html#day=${day}&hour=${hour}${q ? '&quality=' + q : ''}`); await new Promise(r => setTimeout(r, 2500));
+  await p.goto('about:blank'); await p.goto(`${new URL('../index.html', import.meta.url).href}#day=${day}&hour=${hour}${q ? '&quality=' + q : ''}`); await new Promise(r => setTimeout(r, 2500));
   // Off down the street in a car, at night, which is the hardest of it.
   if (walk) { await p.click('#walk'); await new Promise(r => setTimeout(r, 600)); await p.keyboard.press('e'); await new Promise(r => setTimeout(r, 900)); await p.keyboard.down('w'); }
   console.log(await p.evaluate(async (x) => { const d = []; let a = { f: work.frames, js: work.js }, last = performance.now(); const t0 = last; while (last - t0 < 3000) { await new Promise(r => requestAnimationFrame(r)); const n = performance.now(); d.push(n - last); last = n; } d.sort((x, y) => x - y); const n = work.frames - a.f;

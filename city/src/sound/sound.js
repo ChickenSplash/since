@@ -1,5 +1,5 @@
 // Meows and music. Everything clickable has a voice of its own: one of the recordings, at its own pitch.
-// Who recorded what is in sounds/credits.txt.
+// Who recorded what is in sounds/credits.txt. The music itself is with the site, in site/city/music.
 import sweet from '../../sounds/meows/sweet.mp3'; import classic from '../../sounds/meows/classic.mp3'; import chirpy from '../../sounds/meows/chirpy.mp3';
 import hello from '../../sounds/meows/hello.mp3'; import kitten from '../../sounds/meows/kitten.mp3'; import pleading from '../../sounds/meows/pleading.mp3';
 import small from '../../sounds/meows/small.mp3'; import short from '../../sounds/meows/short.mp3'; import chatty from '../../sounds/meows/chatty.mp3';
@@ -18,7 +18,7 @@ export const TRACKS = [
 
 export class Sound {
   // from: where the music is kept
-  constructor(from = 'sounds/music/') { this.from = from; this.meows = true; this.music = false; this.ready = new Map(); this.level = 0.35; this.track = null; }
+  constructor(from = '../site/city/music/') { this.from = from; this.meows = true; this.music = false; this.ready = new Map(); this.level = 0.35; this.track = null; }
   // Browsers only allow sound once somebody has clicked, so this runs on the first click.
   wake() {
     if (!this.context) {
