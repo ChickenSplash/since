@@ -1,7 +1,8 @@
 // The city theme of the Since page (https://since.chickensplash.dpdns.org): today's city, at the
 // time it is in UTC, behind the card. The page's city.js loads this and calls start() and stop().
-import { Stage, LEVELS, guess, today, utc } from './stage.js';
-import { Sound } from './sound.js';
+import { Stage, LEVELS, guess } from '../draw/stage.js';
+import { today, utc } from '../city/time.js';
+import { Sound } from '../sound/sound.js';
 
 const $ = (id) => document.getElementById(id);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;

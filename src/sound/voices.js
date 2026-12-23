@@ -1,6 +1,6 @@
 // Which meow each model has. Small things are high, big things are low, and no two are alike.
-import { BEDS } from './city.js';
-import { MODELS, FURS } from './models.js';
+import { BEDS } from '../city/city.js';
+import { MODELS, FURS } from '../models/models.js';
 
 const HIGH = ['kitten', 'baby', 'little', 'small', 'chirpy', 'lucky', 'high', 'polite'], MIDDLE = ['sweet', 'hello', 'chatty', 'pleading', 'round', 'close', 'short', 'classic'], LOW = ['sweet', 'classic', 'round', 'hungry', 'short', 'hello'];
 const COATS = { ginger: ['hello', 1], grey: ['sweet', 1.08], black: ['chatty', 0.98], white: ['little', 1.06], calico: ['lucky', 1.1], siamese: ['pleading', 0.94], tuxedo: ['round', 1.12], cocoa: ['chirpy', 0.96] };

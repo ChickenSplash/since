@@ -1,9 +1,13 @@
 // The test page: a day slider over the city, and a viewer for each model.
 import * as THREE from 'three';
-import { ModelView } from './scene.js';
-import { MODELS } from './models.js';
-import { Sound, TRACKS } from './sound.js';
-import { Stage, LEVELS, guess, today as now_, date, utc } from './stage.js';
+import { ModelView } from '../draw/modelview.js';
+import { MODELS } from '../models/models.js';
+import { Sound, TRACKS } from '../sound/sound.js';
+import { Stage, LEVELS, guess } from '../draw/stage.js';
+import { Play } from '../play/play.js';
+import { chance } from '../play/looks.js';
+import { wardrobe } from '../play/wardrobe.js';
+import { today as now_, date, utc } from '../city/time.js';
 
 const $ = (id) => document.getElementById(id);
 const MOST = 3650, today = now_();
@@ -66,9 +70,15 @@ function pick(name) { state.model = name; showModels(); fit(); if (name !== 'all
   }
 }
 
+// ---- walking about as yourself ----------------------------------------------------------------
+let quiet = 0, look = chance();
+const playing = (on) => { document.body.classList.toggle('playing', on); $('walk').textContent = on ? 'Stop walking' : 'Walk about'; $('walk').classList.toggle('on', on); $('told').hidden = true; };
+const me = new Play(stage, { told: (text) => { $('told').textContent = text; $('told').hidden = false; clearTimeout(quiet); quiet = setTimeout(() => { $('told').hidden = true; }, 2200); }, left: () => playing(false) });
+$('walk').onclick = () => { if (me.on) return me.stop(); play(false); wardrobe($('me'), look, (l) => { look = l; me.wear(l); }); playing(true); me.start(look); };
+
 // ---- controls -------------------------------------------------------------------------------
 function setView(v) {
-  forget();
+  me.stop(); forget();
   state.view = stage.view = v; document.body.dataset.view = v; state.playing = false; play(false);
   for (const b of document.querySelectorAll('[data-go]')) b.classList.toggle('on', b.dataset.go === v);
   if (v === 'models') showModels(); else $('tags').replaceChildren();
@@ -82,7 +92,7 @@ let waiting = 0;
 $('day').oninput = (e) => { play(false); const n = 1 + (e.target.value / 1000) ** 2 * (MOST - 1); cancelAnimationFrame(waiting); waiting = requestAnimationFrame(() => setDay(n)); };
 $('dayNumber').oninput = (e) => { if (e.target.value) { play(false); setDay(Number(e.target.value)); } };
 for (const n of [1, 7, 30, 100, today, 365, 1000, MOST]) {
-  const b = document.createElement('button'); b.textContent = n === today ? `Today (${n})` : n.toLocaleString('en-GB'); b.onclick = () => { play(false); setDay(n); fit(); }; $('jumps').append(b);
+  const b = document.createElement('button'); b.textContent = n === today ? `Today (${n})` : n.toLocaleString('en-GB'); b.onclick = () => { play(false); setDay(n); if (!me.on) fit(); }; $('jumps').append(b);
 }
 $('play').onclick = () => { if (!state.playing && state.day >= today) setDay(1); play(!state.playing); };
 $('hour').oninput = (e) => { state.hour = Number(e.target.value); $('cycle').checked = $('live').checked = state.cycle = state.live = false; moved = true; };
@@ -93,19 +103,19 @@ $('music').onclick = () => sound.setMusic(!sound.music);
 $('skip').onclick = () => { const k = TRACKS.indexOf(sound.track); sound.music = true; sound.start(TRACKS[(k + 1) % TRACKS.length]); };
 sound.changed = () => { $('music').textContent = sound.music ? 'Stop music' : 'Play music'; $('music').classList.toggle('on', sound.music); $('track').textContent = sound.music && sound.track ? `${sound.track[1]} by ${sound.track[2]} (${sound.track[3]})` : ''; };
 $('cycle').onchange = (e) => { state.cycle = e.target.checked; if (state.cycle) $('live').checked = state.live = false; };
-$('fit').onclick = fit;
+$('fit').onclick = () => { me.stop(); fit(); };
 $('spin').onchange = (e) => { for (const k in cams) cams[k].orbit.autoRotate = e.target.checked; };
 $('card').onchange = (e) => { $('mock').hidden = !e.target.checked; };
 $('newest').onchange = (e) => { cityView.arrowOn = e.target.checked; };
 $('repaint').onclick = () => { state.roll++; showModels(); };
 $('hide').onclick = () => { const h = document.body.classList.toggle('bare'); $('hide').textContent = h ? 'Show controls' : 'Hide controls'; };
 
-addEventListener('keydown', (e) => { if (e.key === 'h' && !e.target.matches('input') && !e.ctrlKey) $('hide').click(); });
+addEventListener('keydown', (e) => { if (e.key === 'h' && !me.on && !e.target.matches('input') && !e.ctrlKey) $('hide').click(); });
 addEventListener('resize', () => stage.size());
 
 // ---- running --------------------------------------------------------------------------------
 let before = performance.now(), frames = 0, since = before;
-window.work = { frames: 0, js: 0, sound, cityView, stage, renderer: stage.renderer, camera: () => stage.cam.camera };      // time spent in script, and a way in, for testing
+window.work = { me, frames: 0, js: 0, sound, cityView, stage, renderer: stage.renderer, camera: () => stage.cam.camera };      // time spent in script, and a way in, for testing
 function frame(now) {
   const began = performance.now();
   const dt = Math.min(0.1, (now - before) / 1000); if (state.playing) stage.paces = []; else stage.pace(now - before); before = now;
@@ -118,6 +128,7 @@ function frame(now) {
   $('clock').textContent = `${String(Math.floor(state.hour)).padStart(2, '0')}:${String(Math.floor(state.hour % 1 * 60)).padStart(2, '0')}${state.live ? ' UTC' : ''}`;
   // The time was dragged somewhere else: put everyone where they would be by then.
   if (moved && state.view === 'city' && now - settled > 200) { moved = false; settled = now; cityView.town.settle(state.hour); if (stage.chosen?.item) stage.choose(null); }
+  document.body.classList.toggle('driving', me.on && me.player.driving);
   stage.frame(now, dt, state.hour, { still: state.still, light: state.view === 'models' && state.live ? 13 : state.hour });
   if (state.view === 'models') for (const l of modelView.labels) if (l.tag) {
     const p = l.at.clone().project(stage.cam.camera); l.tag.hidden = p.z > 1; l.tag.style.transform = `translate(${(p.x + 1) / 2 * innerWidth}px, ${(1 - p.y) / 2 * innerHeight}px) translate(-50%, 0)`;

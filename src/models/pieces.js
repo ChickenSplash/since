@@ -1,7 +1,7 @@
 // The pieces models are made of: walls, roofs, doors, windows, trees, ears.
 // Buildings use voxels one world unit wide. Fronts face +z. 'A' is the wall tint, 'B' the roof tint.
 import { Vox } from './vox.js';
-import { hash } from './city.js';
+import { hash } from '../city/city.js';
 
 export const WHITE = '#fffaf4', STONE = '#d9ccd0', DARK = '#4a3b48', WOOD = '#c08a5c', WOOD2 = '#a06f48', PINK = '#ff9fb8', GLASS = '#a9def0';
 export const LEAF = ['#74bd7a', '#86cd86', '#9bdb95'], BLOSSOM = ['#f59dbb', '#fbb4cb', '#ffcedd'], PINE = ['#4f9c80', '#5fae8d', '#73c09b'];

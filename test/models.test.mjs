@@ -1,7 +1,7 @@
 // Proportions: every door, lane and pavement has to fit the cats and cars that use it.
 import assert from 'node:assert/strict';
-import { MODELS, SIZE, model, way, places } from '../src/models.js';
-import { HOMES, SHOPS, PARKS, LANDMARKS } from '../src/city.js';
+import { MODELS, SIZE, model, way, places } from '../src/models/models.js';
+import { HOMES, SHOPS, PARKS, LANDMARKS } from '../src/city/city.js';
 
 const box = (n) => { const b = model(n).geometry.boundingBox; return { w: b.max.x - b.min.x, h: b.max.y - b.min.y, d: b.max.z - b.min.z }; };
 const t = performance.now(), cat = box('cat-ginger-plain'), car = box('car'), sizes = [], rough = [];

@@ -1,7 +1,7 @@
 // Runs whole days of cat life and watches for anything that would look wrong.
 import assert from 'node:assert/strict';
-import { TILE, city, cityWithSites, roads } from '../src/city.js';
-import { Town, GROUND } from '../src/town.js';
+import { TILE, city, cityWithSites, roads } from '../src/city/city.js';
+import { Town, GROUND } from '../src/city/town.js';
 
 const DT = 1 / 30;
 for (const [day, seconds] of [[1, 240], [12, 240], [157, 480], [1000, 240]]) {

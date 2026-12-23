@@ -3,13 +3,13 @@
 //
 // Everything is sized from the cats: SIZE below, and test/models.test.mjs checks it.
 import { Vox } from './vox.js';
-import { BEDS, hash } from './city.js';
+import { BEDS, hash } from '../city/city.js';
 
 export const SIZE = { cat: 7.5, door: 9, doorWidth: 6, storey: 13, lane: 12, pavement: 8 };
 
 import { WHITE, STONE, DARK, WOOD, WOOD2, PINK, GLASS, LEAF, BLOSSOM, PINE, PETALS, DOORS, PAW, HEART, lot, on, decal, stamp, floorPaw, walls, ear, tail, win, door, path, flowers, ball, tree, bush, bench, cushion, yarn, FISH, sisal, sittingCat, tube } from './pieces.js';
 import { BUILD } from './homes.js';
-import { search } from './search.js';
+import { search } from '../city/search.js';
 
 // ---- shops ----------------------------------------------------------------------------------
 // Each sign stands on the roof round x = 20, z = 13, from y = 21 up.
@@ -493,6 +493,16 @@ class Model {
       if (this.plain || (this.made[0] && this.made[1] && this.made[2])) this.voxels = null;
     }
     return this.made[k];
+  }
+  // Which voxels are filled, column by column from the bottom, for bumping into. Only made for models somebody comes near.
+  get shape() {
+    if (!this.solid) { const v = this.voxels?.[0] ?? MODELS[this.name][2](), { w, h, d } = v, solid = new Uint8Array(w * h * d); for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) if (v.get(x, y, z)) solid[(z * w + x) * h + y] = 1; this.solid = { w, h, d, solid }; }
+    return this.solid;
+  }
+  // How far it reaches from its middle at a cat's height.
+  get girth() {
+    if (this.reach === undefined) { const { w, h, d, solid } = this.shape; this.reach = 0; for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) for (let y = 0; y < Math.min(h, 6 / this.scale); y++) if (solid[(z * w + x) * h + y]) this.reach = Math.max(this.reach, Math.hypot(x + 0.5 - w / 2, z + 0.5 - d / 2) * this.scale); }
+    return this.reach;
   }
   // The nearest level to k already made, if any.
   ready(k) { if (this.plain) k = 0; for (const n of [k, k - 1, k + 1, k - 2, k + 2]) if (this.made[n]) return n; return -1; }

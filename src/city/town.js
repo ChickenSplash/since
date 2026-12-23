@@ -4,7 +4,7 @@
 // about in parks, nap on roofs, call on friends and go home to bed. Longer trips are made by car: it
 // unfolds at the kerb, keeps left, queues, gives way and folds up again on arrival.
 import { TILE, at, colStart, hash } from './city.js';
-import { MODELS, SIZE, FURS, EXTRAS, way, places } from './models.js';
+import { MODELS, SIZE, FURS, EXTRAS, way, places } from '../models/models.js';
 import { search } from './search.js';
 import { nameOf } from './names.js';
 
@@ -12,9 +12,9 @@ export const GROUND = 0.05, KERB = GROUND + 1;      // the road's surface, and t
 const HALF = TILE / 2, LANE = SIZE.lane / 2, BEND = HALF - SIZE.pavement;
 const DIRS = [[1, 0], [0, -1], [-1, 0], [0, 1]];     // east, north, west, south: each is a left turn from the last
 const ARM = [2, 1, 8, 4];                            // the same four, as roads() in city.js numbers them
-const JUMPERS = ['#ff7f9e', '#7cc0ea', '#ffd866', '#7fd0a8', '#b99aea', '#fffaf4', '#ffa676', '#8b9be0'];
+export const JUMPERS = ['#ff7f9e', '#7cc0ea', '#ffd866', '#7fd0a8', '#b99aea', '#fffaf4', '#ffa676', '#8b9be0'];
 export const PAINT = ['#ff8a8a', '#86c6ee', '#ffdb70', '#93dcb8', '#fff6ee', '#ffa8c6', '#b9a2ea', '#ffb37a'];
-const HALVES = { car: 7.5, taxi: 7.5, van: 9.5, iceCreamVan: 9.5, milkFloat: 9.5, bus: 15 };
+export const HALVES = { car: 7.5, taxi: 7.5, van: 9.5, iceCreamVan: 9.5, milkFloat: 9.5, bus: 15 };
 const turnTo = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * Math.min(1, k); };
 const titleOf = (l) => MODELS[l.model][1].replace(/ \(.*/, '').toLowerCase();
 

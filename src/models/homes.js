@@ -1,6 +1,6 @@
 // Where everyone lives. SIZE in models.js says what fits a cat.
 import { WHITE, STONE, DARK, WOOD, WOOD2, GLASS, LEAF, BLOSSOM, DOORS, PAW, HEART, lot, on, decal, stamp, paint, walls, tiles, gableX, gableZ, hip, ear, tail, win, door, whiskers, nose, path, fence, flowers, ball, tree, bush, cushion, mailbox, yarn, FISH, sisal, sittingCat, portholes, tube, porch } from './pieces.js';
-import { hash } from './city.js';
+import { hash } from '../city/city.js';
 
 // ---- homes for one --------------------------------------------------------------------------
 function cottage() {

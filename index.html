@@ -22,6 +22,7 @@
     <button data-go="city">City</button><button data-go="models">Models</button>
     <span class="gap"></span>
     <button id="fit">Reset view</button>
+    <button id="walk" class="for-city">Walk about</button>
   </nav>
   <button id="hide" class="panel">Hide controls</button>
 
@@ -56,6 +57,13 @@
     <div class="row hint"><span class="for-city">Drag to move, right-drag to look round, scroll to zoom, click a building or a cat.</span><span class="for-models">Drag to move, right-drag to look round, scroll to zoom, click a model.</span><span id="speed"></span></div>
   </footer>
   <div id="bubble" class="panel" hidden></div>
+  <section id="me" class="panel" aria-label="What you look like"></section>
+  <div id="keys" class="panel">
+    <span class="walks"><kbd>WASD</kbd> walk</span><span class="walks"><kbd>Shift</kbd> run</span><span class="walks"><kbd>Space</kbd> jump</span><span class="walks"><kbd>E</kbd> your car</span>
+    <span class="drives"><kbd>WASD</kbd> drive</span><span class="drives"><kbd>Space</kbd> brake</span><span class="drives"><kbd>E</kbd> get out</span>
+    <span><kbd>Q</kbd> meow</span><span>drag to look</span><span><kbd>Esc</kbd> leave</span>
+  </div>
+  <div id="told" class="panel" role="status" hidden></div>
   <script src="dist/city.js"></script>
 </body>
 </html>

@@ -1,13 +1,13 @@
 // Meows and music. Everything clickable has a voice of its own: one of the recordings, at its own pitch.
 // Who recorded what is in sounds/credits.txt.
-import sweet from '../sounds/meows/sweet.mp3'; import classic from '../sounds/meows/classic.mp3'; import chirpy from '../sounds/meows/chirpy.mp3';
-import hello from '../sounds/meows/hello.mp3'; import kitten from '../sounds/meows/kitten.mp3'; import pleading from '../sounds/meows/pleading.mp3';
-import small from '../sounds/meows/small.mp3'; import short from '../sounds/meows/short.mp3'; import chatty from '../sounds/meows/chatty.mp3';
-import baby from '../sounds/meows/baby.mp3'; import high from '../sounds/meows/high.mp3'; import lucky from '../sounds/meows/lucky.mp3';
-import little from '../sounds/meows/little.mp3'; import round from '../sounds/meows/round.mp3'; import close from '../sounds/meows/close.mp3';
-import hungry from '../sounds/meows/hungry.mp3'; import polite from '../sounds/meows/polite.mp3'; import trill from '../sounds/meows/trill.mp3'; import purr from '../sounds/meows/purr.mp3';
+import sweet from '../../sounds/meows/sweet.mp3'; import classic from '../../sounds/meows/classic.mp3'; import chirpy from '../../sounds/meows/chirpy.mp3';
+import hello from '../../sounds/meows/hello.mp3'; import kitten from '../../sounds/meows/kitten.mp3'; import pleading from '../../sounds/meows/pleading.mp3';
+import small from '../../sounds/meows/small.mp3'; import short from '../../sounds/meows/short.mp3'; import chatty from '../../sounds/meows/chatty.mp3';
+import baby from '../../sounds/meows/baby.mp3'; import high from '../../sounds/meows/high.mp3'; import lucky from '../../sounds/meows/lucky.mp3';
+import little from '../../sounds/meows/little.mp3'; import round from '../../sounds/meows/round.mp3'; import close from '../../sounds/meows/close.mp3';
+import hungry from '../../sounds/meows/hungry.mp3'; import polite from '../../sounds/meows/polite.mp3'; import trill from '../../sounds/meows/trill.mp3'; import purr from '../../sounds/meows/purr.mp3';
 import { voiceOf } from './voices.js';
-import { hash } from './city.js';
+import { hash } from '../city/city.js';
 
 const CLIPS = { sweet, classic, chirpy, hello, kitten, pleading, small, short, chatty, baby, high, lucky, little, round, close, hungry, polite, trill, purr };
 export const TRACKS = [

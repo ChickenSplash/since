@@ -2,15 +2,11 @@
 // work, and drawing a frame.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { CityView, Highlight, same } from './scene.js';
-import { MODELS } from './models.js';
-import { nameOf } from './names.js';
-
-export const START = Date.UTC(2026, 6, 19, 13, 23), DAY = 864e5;
-export const today = () => Math.max(1, Math.floor((Date.now() - START) / DAY));
-export const date = (n) => new Date(START + n * DAY).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-// The clock in the city is UTC, the same for everybody.
-export const utc = () => (Date.now() / 36e5) % 24;
+import { date } from '../city/time.js';
+import { CityView } from './cityview.js';
+import { Highlight, same } from './highlight.js';
+import { MODELS } from '../models/models.js';
+import { nameOf } from '../city/names.js';
 
 // pixels: how many million to draw. sharp: the most for each one of the page's. shadow: how fine
 // shadows are, and every: how many frames apart they are redrawn. detail: how big, in pixels, a far
@@ -38,6 +34,8 @@ export class Stage {
     this.views = { city: this.city, ...others }; this.cams = {}; this.lights = {};
     // How much of the window is free for the city to sit in: { x, y, w, h }. The rest is behind something.
     this.free = null;
+    // Something that has taken over the camera: tick(dt) is called before each frame. See play/play.js.
+    this.guide = null;
     for (const k in this.views) {
       this.cams[k] = this.eye(); const scene = this.views[k].scene;
       this.lights[k] = k === 'city' ? [new Highlight(scene, '#ffffff', 0.2), new Highlight(scene, '#ff5f92', 0.1)] : [new Highlight(scene, '#ff5f92', 0.12), null];
@@ -136,7 +134,7 @@ export class Stage {
       const thing = this.under(e.clientX, e.clientY);
       if (this.view === 'city') this.choose(thing); else if (thing) this.picked(thing.name);
     });
-    addEventListener('keydown', (e) => { if (!this.on || e.target.matches('input') || e.ctrlKey || e.metaKey || e.altKey) return; held.add(e.key.toLowerCase()); if (e.key === 'Escape') this.choose(null); });
+    addEventListener('keydown', (e) => { if (!this.on || e.target.matches('input, select') || e.ctrlKey || e.metaKey || e.altKey) return; held.add(e.key.toLowerCase()); if (e.key === 'Escape') this.choose(null); });
     addEventListener('keyup', (e) => held.delete(e.key.toLowerCase()));
     addEventListener('blur', () => held.clear());
     const wake = () => { if (this.on) this.sound.wake(); };
@@ -155,6 +153,8 @@ export class Stage {
   // Called every frame. Cats walk under a pointer that isn't moving, so it looks again now and then.
   point(now) {
     const { mouse, pressed, canvas } = this;
+    // On the move everything slides past under the pointer, so nothing is picked out.
+    if (this.guide) { this.setHover(null); canvas.style.cursor = pressed ? 'grabbing' : 'grab'; return; }
     if (!pressed && mouse && (mouse.fresh || now - this.looked > 120)) { mouse.fresh = false; this.looked = now; this.setHover(this.under(mouse.x, mouse.y)); } else if (!mouse || pressed?.moved) this.setHover(null);
     const cursor = pressed && (pressed.moved || !this.hover) ? 'grabbing' : this.hover ? 'pointer' : 'grab';
     if (canvas.style.cursor !== cursor) canvas.style.cursor = cursor;
@@ -218,12 +218,12 @@ export class Stage {
   // ---- a frame --------------------------------------------------------------------------------
   // still: nobody moves. light: the hour to light the view by, if not the hour it is.
   frame(now, dt, hour, { still = false, light = hour } = {}) {
-    this.steer(dt);
+    if (this.guide) this.guide.tick(dt); else this.steer(dt);
     const { camera, orbit } = this.cam, v = this.views[this.view], city = v === this.city, away = camera.position.distanceTo(orbit.target);
     // High up, nothing is close: moving the near plane out keeps depth precise at a distance.
     const near = Math.max(1.5, (camera.position.y - 180) * 0.5);
     if (Math.abs(near - camera.near) > camera.near * 0.05) { camera.near = near; camera.updateProjectionMatrix(); }
-    v.light.set(light, orbit.target, Math.max(90, Math.min(away * 0.72, city ? v.radius * 1.7 : 1e4)), camera);
+    v.light.set(light, orbit.target, this.guide?.reach ?? Math.max(90, Math.min(away * 0.72, city ? v.radius * 1.7 : 1e4)), camera);
     if (city) v.tick(still ? 5 : now / 1000, Math.atan2(camera.position.x - orbit.target.x, camera.position.z - orbit.target.z), still ? 0 : dt, hour, camera, innerHeight * Math.min(devicePixelRatio, this.renderer.getPixelRatio()));
     this.point(now);
     for (const l of this.lights[this.view]) l?.tick(camera, 2.5);

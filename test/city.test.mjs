@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { TILE, at, city, cityWithSites, roads } from '../src/city.js';
+import { TILE, at, city, cityWithSites, roads } from '../src/city/city.js';
 
 const LAST = 3651;
 const strip = (l) => JSON.stringify({ ...l, people: undefined });

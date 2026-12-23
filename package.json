@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --minify --format=iife --loader:.mp3=binary --outfile=dist/city.js",
-    "build:live": "esbuild src/live.js --bundle --minify --format=iife --loader:.mp3=binary --outfile=dist/live.js",
-    "watch": "esbuild src/main.js --bundle --format=iife --loader:.mp3=binary --outfile=dist/city.js --watch",
+    "build": "esbuild src/pages/test.js --bundle --minify --format=iife --loader:.mp3=binary --outfile=dist/city.js",
+    "build:live": "esbuild src/pages/live.js --bundle --minify --format=iife --loader:.mp3=binary --outfile=dist/live.js",
+    "watch": "esbuild src/pages/test.js --bundle --format=iife --loader:.mp3=binary --outfile=dist/city.js --watch",
     "test": "node --test test/"
   },
   "dependencies": {
