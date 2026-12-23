@@ -1,0 +1,33 @@
+# Since: the cat city
+
+A voxel city that gains one resident a day. It is the `city` theme of [since.chickensplash.dpdns.org](https://since.chickensplash.dpdns.org/city), and a test page for looking at any day, hour or model.
+
+## Running it
+
+- `npm install`, then `npm run build` and open `index.html`.
+- `npm test` checks the city, the models, everybody's day and moving about by hand.
+- `npm run build:live` makes `dist/live.js`, which the [site](https://github.com/ChickenSplash/since) serves as `site/city/app.js`.
+
+## How it is laid out
+
+| Folder | What is in it | May use |
+|---|---|---|
+| `src/city/` | The city's rules: who lives where, what stands where, what is solid, everybody's day and the traffic. Draws nothing, so it runs in Node too. | `models` |
+| `src/models/` | Every model, written as code, and the voxels they are made of. | `city` (numbers only) |
+| `src/play/` | Being somebody in the city. `player.js` is the rules of moving, and also draws nothing. The rest is the camera, the keys and the wardrobe. | `city`, `models`, `draw` |
+| `src/draw/` | The picture: light, crowds, levels of detail, the camera and the pointer. | `city`, `models` |
+| `src/sound/` | Meows and music. | `city`, `models` |
+| `src/pages/` | One file for each page: `test.js` and `live.js`. They only connect the rest to buttons. | everything |
+
+Things to keep true:
+
+- **The city is a function of the day.** `city(n + 1)` only ever adds to `city(n)`. `test/city.test.mjs` holds it to that.
+- **One layout.** `city/layout.js` says where everything stands. The picture and `city/ground.js` (what is solid) are both made from it, so they can't disagree.
+- **`city/` and `play/player.js` never touch the page, the clock or chance.** Time and input are handed to them, so a server can run the same files.
+- **Players are moved in equal steps** of 1/60 s from what is held down. The picture is drawn part way between two steps.
+
+## Checking a change
+
+- `node dev/still.mjs <folder>` takes pictures with chance taken out, to compare before and after a change that should alter nothing.
+- `node dev/walk.mjs <folder> [hour]` walks and drives about with real key presses.
+- `dev/nest.sh node dev/real.mjs 157 3650` measures speed in a real, invisible Firefox. Add `walk` to measure while driving.

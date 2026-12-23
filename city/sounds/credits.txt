@@ -1,0 +1,28 @@
+Every sound here is CC0 (public domain): no credit is required. Thank you anyway to these people.
+
+Meows, from freesound.org, trimmed and levelled:
+  sweet      Cat Meowing, lextrack               https://freesound.org/people/lextrack/sounds/333916/
+  classic    Cat meow, TRNGLE                    https://freesound.org/people/TRNGLE/sounds/362652/
+  chirpy     Cat Meow, Mafon2                    https://freesound.org/people/Mafon2/sounds/436541/
+  hello      Cat Meow3, steffcaffrey             https://freesound.org/people/steffcaffrey/sounds/262314/
+  kitten     Cute Kitten Meow, Breviceps         https://freesound.org/people/Breviceps/sounds/448084/
+  pleading   New Cat Meow 1, steffcaffrey        https://freesound.org/people/steffcaffrey/sounds/479272/
+  small      Kitty Meow, swatkamus               https://freesound.org/people/swatkamus/sounds/260179/
+  short      Cat Call (Meow), Jofae              https://freesound.org/people/Jofae/sounds/362953/
+  chatty     Fiji-meow-01, Chocktaw              https://freesound.org/people/Chocktaw/sounds/220019/
+  baby       meow-1, nathan-osman                https://freesound.org/people/nathan-osman/sounds/686775/
+  high       SND_CatHighMeows, megrez7274        https://freesound.org/people/megrez7274/sounds/508686/
+  lucky      Lucky Meowing, konstati             https://freesound.org/people/konstati/sounds/478733/
+  little     Small Cat Meow, PolterKaist         https://freesound.org/people/PolterKaist/sounds/795848/
+  round      Cat Meowing, qubodup                https://freesound.org/people/qubodup/sounds/813113/
+  close      female cat short meoow, Lupsi       https://freesound.org/people/Lupsi/sounds/448018/
+  hungry     07_Gato_maullando, JoseAgudelo      https://freesound.org/people/JoseAgudelo/sounds/472376/
+  polite     Cat Meow, qubodup                   https://freesound.org/people/qubodup/sounds/813119/
+  trill      Cat trill 4, MBPL                   https://freesound.org/people/MBPL/sounds/668825/
+  purr       Cat Purr & Meow, Kerzoven           https://opengameart.org/content/cat-purr-meow
+
+Music, from opengameart.org, levelled and faded at each end:
+  cozy-puzzle-1, 2, 3, cozy-stage-select, cozy-title    MintoDog            https://opengameart.org/content/cozy-puzzle-in-game-1 (and -2, -3, cozy-puzzle-stage-select, cozy-puzzle-title)
+  good-morning                                          Cakeflaps           https://opengameart.org/content/good-morning
+  hot-springs-town                                      Kistol              https://opengameart.org/content/hot-springs-town
+  apple-cider                                           Zane Little Music   https://opengameart.org/content/apple-cider
