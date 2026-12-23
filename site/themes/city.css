@@ -1,0 +1,143 @@
+/* City: a voxel city of cats that gains a resident every day (city.js), filling the window. The
+   card moves to the left so the city shows, with a bar of figures and settings on the right.
+   On a narrow window the card is at the top and only the settings show, above the floor. */
+
+:root[data-theme="city"] {
+  --page: #a9d9f3;
+  --floor: #9d94ba;
+  --accent: #e85d92;
+  --cream: #fff8f0;
+  --blush: #ffe3ee;
+  --ink: #4a2536;
+  --ink-soft: #8a6274;
+  --line: #3b2430;
+  --shadow: rgb(59 36 48 / .3);
+  --chip-shade: #ffc9dd;
+  --floor-light: #fff8f0;
+  --tile: none;
+}
+/* The card is a size or two smaller than in the other themes. */
+@media (min-width: 560px) and (min-height: 710px)   { :root[data-theme="city"] { --u: 2px; --t: 1.5px; --s: 3px; --i: 1px; } }
+@media (min-width: 1700px) and (min-height: 830px)  { :root[data-theme="city"] { --u: 2.5px; --t: 2px; --s: 3px; --i: 2px; } }
+@media (min-width: 2300px) and (min-height: 1200px) { :root[data-theme="city"] { --u: 3px; --t: 2px; --s: 4px; --i: 2px; } }
+@media (min-width: 3400px) and (min-height: 1700px) { :root[data-theme="city"] { --u: 5px; --t: 3px; --s: 6px; --i: 3px; } }
+
+[data-theme="city"] [data-only~="city"]:not([hidden]) { display: block; }
+[data-theme="city"] body::before, [data-theme="city"] .hearts { display: none; }
+
+/* Smooth, unlike the other backgrounds, and it takes the pointer. */
+#city { image-rendering: auto; pointer-events: auto; touch-action: none; cursor: grab; }
+.no-city #city, .no-city #city-bar { display: none !important; }
+
+[data-theme="city"] .stage { justify-content: flex-start; padding-left: calc(8 * var(--s)); pointer-events: none; }
+[data-theme="city"] .card { pointer-events: auto; }
+
+/* The floor is a road, its white line stopping short of the words at either end. */
+[data-theme="city"] .floor {
+  background-image: linear-gradient(var(--line) 0 var(--s), var(--floor-light) var(--s) calc(2 * var(--s)), transparent calc(2 * var(--s)));
+  background-size: auto;
+}
+[data-theme="city"] .floor::before {
+  content: "";
+  position: absolute;
+  top: calc(6.5 * var(--s));
+  left: calc(8 * var(--u) + 56 * var(--t));
+  right: calc(8 * var(--u) + 50 * var(--t));
+  height: var(--s);
+  background: linear-gradient(90deg, rgb(255 248 240 / .75) 50%, transparent 50%) 0 0 / calc(20 * var(--s)) 100% round;
+}
+
+/* ---- the bar on the right ------------------------------------------- */
+
+#city-bar {
+  position: fixed;
+  z-index: 1;
+  right: calc(4 * var(--s));
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: calc(5 * var(--u)) calc(6 * var(--u));
+  min-width: calc(var(--t) * 150);
+  text-align: left;
+}
+#city-stats > div { display: flex; justify-content: space-between; gap: calc(8 * var(--u)); padding: calc(.75 * var(--u)) 0; }
+#city-stats b { font-weight: 400; color: var(--accent); }
+#city-bar hr { height: var(--s); margin: calc(3 * var(--u)) 0; border: 0; background: var(--blush); }
+#city-tomorrow { margin: calc(3 * var(--u)) 0 0; color: var(--ink-soft); max-width: calc(var(--t) * 140); }
+.city-set { display: flex; flex-direction: column; gap: calc(3 * var(--u)); }
+.city-set label { display: flex; align-items: center; justify-content: space-between; gap: calc(4 * var(--u)); cursor: inherit; }
+.city-set select {
+  margin: 0;
+  padding: calc(1 * var(--u)) calc(2 * var(--u));
+  border: 0;
+  border-radius: 0;
+  background: var(--blush);
+  color: inherit;
+  font: inherit;
+}
+.city-set input {
+  appearance: none;
+  margin: 0;
+  width: calc(7 * var(--s));
+  height: calc(7 * var(--s));
+  border: var(--s) solid var(--line);
+  background: var(--cream);
+}
+.city-set input:checked { background: var(--accent); box-shadow: inset 0 0 0 var(--s) var(--cream); }
+.city-set :is(select, input):focus-visible { outline: var(--s) solid var(--accent); outline-offset: var(--s); }
+
+/* The × that puts the card or the bar away, and the tab in the corner that brings it back. */
+.city-hide, .city-show { margin: 0; border: 0; color: var(--ink); font: inherit; line-height: 1; cursor: url("../img/cursor.png") 1 1, pointer; }
+.city-hide {
+  position: absolute;
+  z-index: 4;
+  top: calc(2 * var(--u));
+  right: calc(2 * var(--u));
+  width: calc(var(--t) * 16);
+  height: calc(var(--t) * 16);
+  padding: 0;
+  background: var(--blush);
+}
+.city-show { position: fixed; z-index: 1; top: calc(4 * var(--s)); padding: calc(3 * var(--u)) calc(5 * var(--u)); }
+#city-show-card { left: calc(4 * var(--s)); }
+#city-show-bar { right: calc(4 * var(--s)); }
+:is(.city-hide, .city-show):is(:hover, :focus-visible) { background: var(--accent); color: #fff; outline: none; }
+.city-title { margin-bottom: calc(4 * var(--u)); color: var(--accent); font-size: 1.25em; }
+[data-theme="city"].city-no-card .stage { visibility: hidden; }
+[data-theme="city"].city-no-bar #city-bar,
+[data-theme="city"]:not(.city-no-card) #city-show-card,
+[data-theme="city"]:not(.city-no-bar) #city-show-bar, .no-city .city-hide, .no-city .city-show { display: none; }
+
+/* Who or what was clicked. */
+#city-bubble {
+  position: fixed;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  margin: 0;
+  padding: calc(3 * var(--u)) calc(5 * var(--u));
+  width: max-content;
+  max-width: min(calc(var(--t) * 220), 90vw);
+  pointer-events: none;
+  --shadow: transparent;
+}
+#city-bubble b { font-weight: 400; font-size: 1.25em; color: var(--accent); }
+
+@media not ((min-width: 1000px) and (min-height: 680px)) {
+  [data-theme="city"] .stage { justify-content: center; align-items: flex-start; padding: calc(27 * var(--s)) calc(4 * var(--s)) 0; }
+  /* A shorter card, leaving more of the window to the city. */
+  [data-theme="city"] .card { padding: calc(4 * var(--u)) calc(8 * var(--u)) calc(5 * var(--u)); }
+  [data-theme="city"] .number { --d: calc(4 * var(--u)); margin-top: calc(17 * var(--s)); }
+  [data-theme="city"] .unit { margin-top: calc(8 * var(--u)); }
+  [data-theme="city"] .since { margin-top: calc(4 * var(--u)); }
+  #city-stats, #city-tomorrow, #city-bar hr, .city-title, .city-set label:first-child span { display: none !important; }
+  #city-bar { top: auto; bottom: calc(43 * var(--s)); right: 50%; transform: translateX(50%); min-width: 0; padding: calc(2 * var(--u)) calc(3 * var(--u)); }
+  #city-bar .city-hide { position: static; flex: none; order: 1; }
+  [data-theme="city"]:not(.city-no-bar) #city-bar { display: flex; align-items: center; gap: calc(4 * var(--u)); }
+  .city-set { flex-direction: row; gap: calc(5 * var(--u)); }
+  .city-set label { gap: calc(2 * var(--u)); white-space: nowrap; }
+}
+
+/* The walking cat neither gets in the way of a tap nor widens the page at its right edge. */
+[data-theme="city"] .floor { overflow-x: clip; }
+[data-theme="city"] .floor .sprite { pointer-events: none; }

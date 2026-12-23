@@ -27,7 +27,7 @@
 
 [data-theme="cottage"] body::before { display: none; }
 
-/* A cup of tea on the card, a jar of strawberry jam for months, the strawberry cake for years. */
+/* A cup of tea on the card, the strawberry cake for years. */
 [data-theme="cottage"] .icon { background-image: url("../img/cafe-cottage.png"); }
 
 /* Bumblebees hover beside "days", and strawberries sit beside the date. */

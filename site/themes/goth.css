@@ -23,7 +23,7 @@
 
 [data-theme="goth"] [data-only~="goth"] { display: block; }
 
-/* Goth doughnut, cake (with a blueberry on top) and walking cat are the same art in purple. */
+/* Goth cake (with a blueberry on top) and walking cat are the same art in purple. */
 [data-theme="goth"] .icon { background-image: url("../img/cafe-goth.png"); }
 [data-theme="goth"] .catto { background-image: url("../img/catto-goth.png"); }
 /* The two orange cats turn white and grey. */

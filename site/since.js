@@ -62,7 +62,6 @@ function update() {
 
   showDays(days);
   $('unit').textContent = days === 1 ? 'day' : 'days';
-  $('md').textContent = `${plural(months, 'month')}, ${plural(d, 'day')}`;
   $('ymd').textContent =
     `${plural(Math.floor(months / 12), 'year')}, ${plural(months % 12, 'month')}, ${plural(d, 'day')}`;
 }
@@ -72,7 +71,8 @@ setInterval(update, 1000);
 
 // ---- decoration only from here on ------------------------------------
 
-// The word on the left of the floor names the next theme (THEMES, in theme.js) and moves to it.
+// The word on the left of the floor names the next theme (THEMES, in theme.js) and moves to it,
+// putting it in the address too, so a reload or a shared link keeps it.
 // The browser's bar takes the theme's page colour.
 {
   const root = document.documentElement;
@@ -85,8 +85,10 @@ setInterval(update, 1000);
     colour.content = getComputedStyle(root).getPropertyValue('--page').trim();
   };
   button.addEventListener('click', () => {
-    root.dataset.theme = next().id;
+    const { id, word } = next();
+    root.dataset.theme = id;
     show();
+    history.replaceState(null, '', `/${word}`);
   });
   button.hidden = false;
   show();

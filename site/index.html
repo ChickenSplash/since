@@ -12,12 +12,14 @@
 <link rel="stylesheet" href="themes/mermaid.css">
 <link rel="stylesheet" href="themes/occult.css">
 <link rel="stylesheet" href="themes/cottage.css">
+<link rel="stylesheet" href="themes/city.css">
 <script src="theme.js"></script>
 </head>
 <body>
   <canvas class="backdrop" id="sea" data-only="mermaid" aria-hidden="true"></canvas>
   <canvas class="backdrop" id="altar" data-only="occult" aria-hidden="true"></canvas>
   <canvas class="backdrop" id="garden" data-only="cottage" aria-hidden="true"></canvas>
+  <canvas class="backdrop" id="city" data-only="city" aria-hidden="true"></canvas>
   <div class="hearts" id="hearts" aria-hidden="true"></div>
   <i class="web" data-only="goth" aria-hidden="true"></i>
   <i class="web right" data-only="goth" aria-hidden="true"></i>
@@ -25,6 +27,7 @@
 
   <main class="stage">
     <div class="card panel">
+      <button class="city-hide" id="city-hide-card" type="button" data-only="city" aria-label="Hide the counter">×</button>
       <div class="shelf" aria-hidden="true">
         <i class="sprite sleep"></i>
         <i class="icon latte"></i>
@@ -38,12 +41,27 @@
         <i class="sprite beat" aria-hidden="true"></i>
       </div>
 
-      <div class="chip panel"><i class="icon donut" aria-hidden="true"></i><span id="md"></span></div>
       <div class="chip panel"><i class="icon cake" aria-hidden="true"></i><span id="ymd"></span></div>
 
       <div class="since" id="since">since 19 July 2026, 13:23 UTC</div>
     </div>
   </main>
+
+  <aside class="panel" id="city-bar" data-only="city">
+    <button class="city-hide" id="city-hide-bar" type="button" aria-label="Hide the stats">×</button>
+    <div class="city-title">the city</div>
+    <div id="city-stats"></div>
+    <div id="city-tomorrow"></div>
+    <hr>
+    <div class="city-set">
+      <label><span>quality</span> <select id="city-quality" aria-label="quality"></select></label>
+      <label>music <input id="city-music" type="checkbox"></label>
+      <label>meows <input id="city-meows" type="checkbox" checked></label>
+    </div>
+  </aside>
+  <button class="panel city-show" id="city-show-card" type="button" data-only="city">counter</button>
+  <button class="panel city-show" id="city-show-bar" type="button" data-only="city">stats</button>
+  <div class="panel" id="city-bubble" data-only="city" hidden></div>
 
   <div class="floor">
     <i class="sprite chubby" aria-hidden="true"></i>
@@ -70,5 +88,6 @@
   <script src="sea.js"></script>
   <script src="occult.js"></script>
   <script src="garden.js"></script>
+  <script src="city.js"></script>
 </body>
 </html>

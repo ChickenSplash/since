@@ -121,7 +121,6 @@ body::before {
   background-size: calc(224 * var(--i)) calc(96 * var(--i));
 }
 .icon.latte { background-position: 0 0; }
-.icon.donut { background-position: calc(-96 * var(--i)) calc(-64 * var(--i)); }
 .icon.cake  { background-position: calc(-128 * var(--i)) calc(-64 * var(--i)); }
 
 /* ---- layout --------------------------------------------------------- */
@@ -353,7 +352,7 @@ body::before {
 }
 .unit + .chip { margin-top: calc(6 * var(--u)); }
 .chip .icon { margin: calc(-7 * var(--i)) 0 calc(-5 * var(--i)); }
-/* The cake is drawn high in its cell, so it sits lower than the doughnut to look centred. */
+/* The cake is drawn high in its cell, so it sits lower to look centred. */
 .chip .cake { margin: calc(-4 * var(--i)) 0 calc(-8 * var(--i)); }
 
 .since {

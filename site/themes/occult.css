@@ -32,7 +32,7 @@
 [data-theme="occult"] .peek { background-image: url("../img/peek-occult.png"); }
 [data-theme="occult"] .sleep { background-image: url("../img/sleep-occult.png"); }
 
-/* A potion on the card, a moon for months, the triple moon for years. */
+/* A potion on the card, the triple moon for years. */
 [data-theme="occult"] .icon { background-image: url("../img/cafe-occult.png"); }
 /* A pentacle spins beside "days", and moons stand beside the date. */
 [data-theme="occult"] .beat { background-image: url("../img/pentacle.png"); }
