@@ -92,7 +92,7 @@ export class Play {
     while (this.owed >= STEP) {
       this.was = this.now(); this.owed -= STEP; p.step(this.input());
       if (p.note) this.told(p.note);
-      if (p.car?.bump! > 22) this.meow();
+      if (p.car && p.car.bump > 22) this.meow();
       if (Math.hypot(p.x - this.was.x, p.z - this.was.z) > 5) this.was = this.now();          // got in or out, not moved
     }
     this.tell(dt); if (p.driving !== this.driving) { this.driving = p.driving; this.changed(); }

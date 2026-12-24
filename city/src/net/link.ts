@@ -32,7 +32,7 @@ export class Link {
 
   dial() {
     const socket = this.socket = new WebSocket(this.address); socket.binaryType = 'arraybuffer'; let last = performance.now();
-    clearInterval(this.watch); this.watch = setInterval(() => { if (performance.now() - last > QUIET + 4000 * (!this.up as unknown as number)) this.drop(socket); }, 1000);
+    clearInterval(this.watch); this.watch = setInterval(() => { if (performance.now() - last > QUIET + (this.up ? 0 : 4000)) this.drop(socket); }, 1000);
     socket.onmessage = ({ data }) => {
       if (socket !== this.socket) return; last = performance.now(); const { town } = this;
       if (typeof data !== 'string') { if (isStates(data)) town.company.states(readStates(data)); else town.moves(data); return; }

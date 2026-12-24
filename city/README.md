@@ -5,7 +5,7 @@ A voxel city that gains one resident a day. It is the `city` theme of [the Since
 ## Running it
 
 - `npm install`, then `npm run build` and open `index.html`.
-- `npm test` checks the city, the models, everybody's day and moving about by hand.
+- `npm test` checks the types, then the city, the models, everybody's day and moving about by hand. `npm run check` is the types alone.
 - `npm run build:live` writes `../site/city/app.js`, the city the site serves. It goes live with the next deploy, see the [main README](../README.md).
 
 ## How it is laid out
@@ -21,6 +21,8 @@ A voxel city that gains one resident a day. It is the `city` theme of [the Since
 | `src/sound/` | Meows and music. | `city`, `models` |
 | `src/pages/` | One file for each page: `test.ts` and `live.ts`. They only connect the rest to buttons. | everything |
 
+The table is about what runs. `import type` may cross any of these lines, as nothing of it is left in what is built.
+
 Things to keep true:
 
 - **The city is a function of the day.** `city(n + 1)` only ever adds to `city(n)`. `test/city.test.ts` holds it to that.
@@ -29,6 +31,8 @@ Things to keep true:
 - **The residents come from one of two places**, a `Town` of the page's own or a `SharedTown` moved by the server. They look the same to the picture, and `CityView.share()` swaps them.
 - **Visitors move in their own browser**, so it feels immediate, and tell the server 20 times a second. The server refuses what can't be (`visitors.ts`) and puts them back. Others see them about a fifth of a second late.
 - **Everybody by hand is a box** (`city/boxes.ts`), solid to each other and to the residents' cars. Whoever runs the town, a page or the server, fills in `town.inTheWay` before each tick, and that is all the residents know of them.
+- **Types stop at the line.** They say what our own code sends, not what arrives: the server still checks everything a page tells it (`lookOf()`, `readState()`, `visitors.ts`).
+- **Only types that can be left out.** No enums or the like, as Node runs the `.ts` files as they are and esbuild doesn't check them. Imports name the file with its `.ts`.
 - **Nothing anybody types reaches anybody else.** Looks and names are picked from lists, and `lookOf()` throws away anything that isn't on them.
 - **Players are moved in equal steps** of 1/60 s from what is held down. The picture is drawn part way between two steps.
 

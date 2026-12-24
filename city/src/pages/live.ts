@@ -73,7 +73,7 @@ let asleep: ReturnType<typeof setTimeout> | number = 0;
 document.addEventListener('visibilitychange', () => { clearTimeout(asleep); if (!stage?.on) return; if (document.hidden) asleep = setTimeout(() => link.close(), 20000); else link.open(); });
 function stop() { me?.stop(); cancelAnimationFrame(raf); clearTimeout(asleep); link.close(); if (stage) { stage.on = false; stage.held.clear(); stage.forget(); } sound.setMusic(false); }
 
-level.append(new Option('auto', 'auto'), ...LEVELS.map((q, k) => new Option(q.name.toLowerCase(), k as unknown as string)));
+level.append(new Option('auto', 'auto'), ...LEVELS.map((q, k) => new Option(q.name.toLowerCase(), String(k))));
 level.addEventListener('change', () => { stage.auto = level.value === 'auto'; stage.paces = []; stage.slow = 0; stage.quality(stage.auto ? guess() : Number(level.value)); });
 $('city-meows').addEventListener('change', (e) => { sound.meows = (e.target as HTMLInputElement).checked; });
 $('city-music').addEventListener('change', (e) => sound.setMusic((e.target as HTMLInputElement).checked));

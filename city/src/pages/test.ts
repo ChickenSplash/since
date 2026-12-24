@@ -38,8 +38,8 @@ function showCity(options?: Showing) {
   $('unit').textContent = state.day === 1 ? 'day' : 'days';
   $('when').textContent = date(state.day) + (state.day === today ? ' (today)' : '');
   $('tomorrow').textContent = stage.tally($('stats'));
-  $('day').value = Math.sqrt((state.day - 1) / (MOST - 1)) * 1000 as unknown as string;
-  if (document.activeElement !== $('dayNumber')) $('dayNumber').value = state.day as unknown as string;
+  $('day').value = String(Math.sqrt((state.day - 1) / (MOST - 1)) * 1000);
+  if (document.activeElement !== $('dayNumber')) $('dayNumber').value = String(state.day);
 }
 
 function fit() {
@@ -138,8 +138,8 @@ function frame(now: number) {
     const n = state.day + Math.floor((now - playFrom) / 70);
     if (n > state.day) { playFrom = now; setDay(Math.min(n, today), { growing: 5 }); fit(); if (state.day >= today) { play(false); setDay(today); } }
   }
-  if (state.cycle) { state.hour = (state.hour + dt * 0.1) % 24; $('hour').value = state.hour as unknown as string; }
-  if (state.live) { state.hour = utc(); if (now - since > 500) $('hour').value = state.hour as unknown as string; }
+  if (state.cycle) { state.hour = (state.hour + dt * 0.1) % 24; $('hour').value = String(state.hour); }
+  if (state.live) { state.hour = utc(); if (now - since > 500) $('hour').value = String(state.hour); }
   $('clock').textContent = `${String(Math.floor(state.hour)).padStart(2, '0')}:${String(Math.floor(state.hour % 1 * 60)).padStart(2, '0')}${state.live ? ' UTC' : ''}`;
   // The time was dragged somewhere else: put everyone where they would be by then.
   if (moved && state.view === 'city' && now - settled > 200) { moved = false; settled = now; cityView.town.settle(state.hour); if (stage.chosen?.item) stage.choose(null); }
@@ -153,7 +153,7 @@ function frame(now: number) {
 }
 for (const [k, q] of [['auto', 'Auto'], ...LEVELS.map((q, k) => [String(k), q.name])]) $('quality').append(new Option(q, k));
 if (asked.has('quality')) { stage.auto = false; $('quality').value = asked.get('quality')!; }
-stage.quality(num('quality', guess())); $('live').checked = state.live; $('hour').value = state.hour as unknown as string; $('mock').hidden = !asked.has('card'); $('card').checked = asked.has('card');
+stage.quality(num('quality', guess())); $('live').checked = state.live; $('hour').value = String(state.hour); $('mock').hidden = !asked.has('card'); $('card').checked = asked.has('card');
 $('mockDays').textContent = String(today);
 if (asked.has('bare')) $('hide').click();
 setDay(state.day); setView(state.view);

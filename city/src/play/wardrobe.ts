@@ -12,8 +12,8 @@ export function wardrobe(box: HTMLElement, look: Look, changed: (look: Look) => 
     const buttons: HTMLButtonElement[] = list.map(([value, title, colour], n) => {
       const b = make('button', { type: 'button', className: colour ? 'swatch' : '', textContent: colour ? '' : title, title: colour && title !== value ? `${title} ${n + 1}` : title });
       if (colour) { b.style.background = colour; b.setAttribute('aria-label', b.title); }
-      b.setAttribute('aria-pressed', (look[k] === value) as unknown as string);
-      b.onclick = () => { for (const o of buttons) o.setAttribute('aria-pressed', (o === b) as unknown as string); set(k, value as Look[Choice]); b.blur(); };
+      b.setAttribute('aria-pressed', String(look[k] === value));
+      b.onclick = () => { for (const o of buttons) o.setAttribute('aria-pressed', String(o === b)); set(k, value as Look[Choice]); b.blur(); };
       return b;
     });
     return make('div', { className: 'pick' }, make('span', { textContent: TITLES[k] }), make('div', {}, ...buttons));
