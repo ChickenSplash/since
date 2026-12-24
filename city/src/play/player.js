@@ -36,7 +36,7 @@ export class Player {
     let floor = 0; for (const [a, b] of FEET) floor = Math.max(floor, this.ground.top(x + a, z + b, y + climb));
     const low = Math.max(floor, y) + 0.05;
     for (const [a, b] of FEET) if (this.ground.hit(x + a, z + b, low, low + TALL)) return null;
-    if (this.car && !this.driving && this.under(this.car, x, z, WIDE)) return null;
+    if (this.car && !this.driving && !this.car.going && this.under(this.car, x, z, WIDE)) return null;
     const me = { r: 0, half: WIDE, wide: WIDE };
     return this.others.length && this.meets({ ...me, x, y: Math.max(y, floor), z }, fresh ? null : { ...me, x: this.x, z: this.z }) ? null : floor;
   }
@@ -74,14 +74,14 @@ export class Player {
   }
 
   // Put somewhere by whoever is in charge, such as the server.
-  put({ x, y, z, r, driving, car }) { Object.assign(this, { x, y, z, r, driving, vx: 0, vz: 0, vy: 0, air: false, boarding: false, car: car && { ...car, v: 0, wheel: 0, fall: 0, bump: 0, grow: 1 } }); return this; }
+  put({ x, y, z, r, driving, car }) { Object.assign(this, { x, y, z, r, driving, vx: 0, vz: 0, vy: 0, air: false, boarding: false, car: driving && car ? { ...car, v: 0, wheel: 0, fall: 0, bump: 0, grow: 1 } : null }); return this; }
 
   // ---- a step -------------------------------------------------------------------------------------
   step(input) {
     this.note = '';
     if (input.use) this.use();
     const { car } = this;
-    if (car && car.grow < 1) { car.grow = Math.min(1, car.grow + STEP * 3.2); if (car.grow === 1 && this.boarding) this.board(); }
+    if (car?.going) { car.grow -= STEP * 3.2; if (car.grow <= 0) this.car = null; } else if (car && car.grow < 1) { car.grow = Math.min(1, car.grow + STEP * 3.2); if (car.grow === 1 && this.boarding) this.board(); }
     if (this.driving) this.drive(input); else this.walk(this.boarding ? IDLE : input);
   }
   walk({ ahead, across, way, run, jump }) {
@@ -129,16 +129,17 @@ export class Player {
   // ---- the car --------------------------------------------------------------------------------------
   use() {
     if (this.boarding || this.air) return;
-    if (this.driving) this.leave(); else if (this.car && this.under(this.car, this.x, this.z, 9)) this.board(); else this.call();
+    if (this.driving) this.leave(); else this.call();
   }
   board() { this.driving = true; this.boarding = false; this.car.v = this.car.wheel = 0; this.vx = this.vz = 0; }
+  // Out they get, and the car folds up again.
   leave() {
     const { car } = this, { half, wide } = this.size, s = Math.sin(car.r), c = Math.cos(car.r);
     if (Math.abs(car.v) > 12) { this.note = 'Slow down first'; return; }
     this.driving = false;
     for (const [a, b] of [[wide + 2.6, 0], [-wide - 2.6, 0], [wide + 2.6, -half], [-wide - 2.6, -half], [0, -half - 2.6], [0, half + 2.6]]) {
       const x = car.x + a * c + b * s, z = car.z - a * s + b * c, floor = this.stands(x, z, car.y, CLIMB, true);
-      if (floor !== null) { car.v = car.wheel = 0; Object.assign(this, { x, y: floor, z, vx: 0, vz: 0, vy: 0 }); return; }
+      if (floor !== null) { car.v = car.wheel = 0; car.going = true; Object.assign(this, { x, y: floor, z, vx: 0, vz: 0, vy: 0 }); return; }
     }
     this.driving = true; this.note = 'No room to get out here';
   }

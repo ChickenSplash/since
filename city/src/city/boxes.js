@@ -3,7 +3,7 @@
 import { model } from '../models/models.js';
 
 export const CAT = 1.5;                                  // half as wide as a cat
-export const sizeOf = (ride) => { const m = model(ride); return { half: m.depth / 2 - 0.3, wide: m.width / 2 }; };
+export const sizeOf = (ride) => { const m = model(ride); return { half: m.depth / 2 - 0.3, wide: m.width / 2, high: m.height }; };
 
 // How far two are into each other, or 0 if they are apart.
 export function depth(a, b) {
@@ -29,9 +29,11 @@ export function within(b, x, z, lx, lz, room) {
   }
   return from < to ? [from, to] : null;
 }
+// How far a point is from the sides of one, seen from above: less than 0 is over it.
+export function beside(b, x, z) { const s = Math.sin(b.r), c = Math.cos(b.r), dx = x - b.x, dz = z - b.z; return Math.max(Math.abs(dx * s + dz * c) - b.half, Math.abs(dx * c - dz * s) - b.wide); }
 // The boxes somebody takes up: themselves, and their car wherever it is. v: how fast they are going.
 export function boxesOf({ x, y, z, driving, car }, ride, { vx = 0, vz = 0 } = {}) {
   const list = driving ? [] : [{ x, y, z, r: 0, half: CAT, wide: CAT, high: 6, vx, vz }];
-  if (car) list.push({ x: car.x, y: car.y, z: car.z, r: car.r, ...sizeOf(ride), high: 8, car: true, vx: driving ? vx : 0, vz: driving ? vz : 0 });
+  if (car) list.push({ x: car.x, y: car.y, z: car.z, r: car.r, ...sizeOf(ride), car: true, vx: driving ? vx : 0, vz: driving ? vz : 0 });
   return list;
 }

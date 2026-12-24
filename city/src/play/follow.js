@@ -1,12 +1,13 @@
 // A camera that keeps behind somebody. Dragging looks round, the wheel moves in and out, and it comes
-// closer rather than let a building get in the way.
+// closer rather than let a building get in the way, and rises over a car rather than go into it.
 import { turnBy } from './player.js';
+import { beside } from '../city/boxes.js';
 
-const LENS = 46;
+const LENS = 46, OVER = 6, NEAR = 8;            // how far over a car it goes, and how close to one it starts to rise
 
 export class Follow {
   constructor(camera, canvas) {
-    Object.assign(this, { camera, canvas, yaw: 0, tilt: 0.42, away: 1, room: 60, idle: 9, at: null, finger: new Map(), on: false });
+    Object.assign(this, { camera, canvas, yaw: 0, tilt: 0.42, away: 1, room: 60, lift: 0, idle: 9, at: null, finger: new Map(), on: false });
     canvas.addEventListener('pointerdown', (e) => { if (this.on) { this.finger.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); } });
     canvas.addEventListener('pointermove', (e) => {
       const was = this.finger.get(e.pointerId); if (!this.on || !was) return;
@@ -19,10 +20,10 @@ export class Follow {
     canvas.addEventListener('wheel', (e) => { if (this.on) { e.preventDefault(); this.zoom(Math.exp(e.deltaY * 0.0012)); } }, { passive: false });
   }
   zoom(k) { this.away = Math.max(0.45, Math.min(3.2, this.away * k)); }
-  start(who) { this.on = true; this.lens = this.camera.fov; this.camera.fov = LENS; this.camera.updateProjectionMatrix(); this.yaw = who.r + Math.PI; this.at = null; this.idle = 9; }
+  start(who) { this.on = true; this.lens = this.camera.fov; this.camera.fov = LENS; this.camera.updateProjectionMatrix(); this.yaw = who.r + Math.PI; this.at = null; this.idle = 9; this.lift = 0; }
   stop() { this.on = false; this.finger.clear(); this.camera.fov = this.lens; this.camera.updateProjectionMatrix(); }
-  // who: { x, y, z, r, driving, pace }. Returns the point looked at.
-  tick(dt, who, ground) {
+  // who: { x, y, z, r, driving, pace }. boxes: the cars and people about (city/boxes.js). Returns the point looked at.
+  tick(dt, who, ground, boxes = []) {
     if (!this.finger.size) this.idle += dt;
     // Swings round behind a car on the move, and more lazily behind somebody walking away from it.
     const behind = turnBy(this.yaw, who.r + Math.PI);
@@ -32,7 +33,11 @@ export class Follow {
     const want = (who.driving ? 50 : 34) * this.away, c = Math.cos(this.tilt), to = { x: this.at.x + Math.sin(this.yaw) * c * want, y: this.at.y + Math.sin(this.tilt) * want, z: this.at.z + Math.cos(this.yaw) * c * want };
     const seen = Math.max(9, want * ground.sight(this.at, to) - 1.5);
     this.room += (seen - this.room) * Math.min(1, dt * (seen < this.room ? 16 : 3));
-    const f = this.room / want; this.camera.position.set(this.at.x + (to.x - this.at.x) * f, Math.max(1.6, this.at.y + (to.y - this.at.y) * f), this.at.z + (to.z - this.at.z) * f);
+    const f = this.room / want, x = this.at.x + (to.x - this.at.x) * f, y = Math.max(1.6, this.at.y + (to.y - this.at.y) * f), z = this.at.z + (to.z - this.at.z) * f;
+    // Higher the nearer it is to a car, and clear of the roof by the time it is over one.
+    let lift = 0; for (const b of boxes) { const gap = beside(b, x, z), top = b.y + b.high + OVER; if (gap < NEAR && y < top) lift = Math.max(lift, (top - y) * Math.min(1, (NEAR - gap) / (NEAR - 2))); }
+    if (lift && ground.wall(x, z, y, y + lift + 1)) lift = 0;
+    this.lift += (lift - this.lift) * Math.min(1, dt * 18); this.camera.position.set(x, y + this.lift, z);
     this.camera.lookAt(this.at.x, this.at.y, this.at.z);
     return this.at;
   }

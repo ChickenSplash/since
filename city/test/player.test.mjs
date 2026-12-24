@@ -27,6 +27,7 @@ const p = new Player(new Ground(layout(cityWithSites(157), { trees: false }))).s
 hold(p, 0.1, { jump: true }); assert.ok(p.air && p.y > at + 1); hold(p, 1.5, {}); assert.ok(!p.air && Math.abs(p.y - at) < 0.01, 'lands');
 hold(p, STEP, { use: true }); assert.ok(p.car && p.boarding, p.note); hold(p, 1, {}); assert.ok(p.driving, 'gets in'); hold(p, STEP, { use: true }); assert.ok(!p.driving, 'gets out');
 assert.ok(!p.under(p.car, p.x, p.z), 'beside the car, not in it');
+hold(p, 0.5, {}); assert.equal(p.car, null, 'the car folds away'); hold(p, STEP, { use: true }); hold(p, 1, {}); assert.ok(p.driving, 'and comes again when called');
 // The same keys always lead to the same place.
 const run = () => { const q = new Player(new Ground(layout(cityWithSites(30)))).spawn(0, 0); hold(q, 2, { ahead: 1, way: 1 }); hold(q, STEP, { use: true }); hold(q, 4, { ahead: 1, across: 0.4 }); return [q.x, q.z, q.r]; }; assert.deepEqual(run(), run());
 console.log('ok');

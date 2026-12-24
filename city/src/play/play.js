@@ -60,7 +60,7 @@ export class Play {
   // Everything on the move that is solid to them: other people, and the residents' cars.
   others() {
     const { town } = this.stage.city, list = town.company?.boxes() ?? [], { x, z } = this.player;
-    for (const c of town.cats) if (c.car?.edge && Math.abs(c.x - x) < 90 && Math.abs(c.z - z) < 90) list.push({ x: c.x, y: c.y, z: c.z, r: c.r, ...sizeOf(c.ride), high: 8 });
+    for (const c of town.cats) if (c.car?.edge && Math.abs(c.x - x) < 90 && Math.abs(c.z - z) < 90) list.push({ x: c.x, y: c.y, z: c.z, r: c.r, ...sizeOf(c.ride) });
     return list;
   }
   // Lets the residents know, whoever is running them.
@@ -89,7 +89,7 @@ export class Play {
     // Up and down kerbs softly, but jumps as they are.
     const y = mix(a.y, b.y); g.y = p.air || Math.abs(y - g.y) > 4 ? y : ease(g.y, y);
     if (p.car) { const c = p.car, o = a.car ?? c, was = g.car, high = mix(o.y, c.y); g.car = { x: mix(o.x, c.x), z: mix(o.z, c.z), r: turn(o.r, c.r), grow: mix(o.grow, c.grow), y: was && Math.abs(was.y - high) < 4 ? ease(was.y, high) : high, lean: c.wheel * c.v * 0.0011 }; } else g.car = null;
-    const who = p.driving ? g.car : g, at = this.follow.tick(dt, { x: who.x, y: who.y, z: who.z, r: who.r, driving: p.driving, pace: p.driving ? p.car.v : Math.hypot(p.vx, p.vz) }, city.ground);
+    const who = p.driving ? g.car : g, at = this.follow.tick(dt, { x: who.x, y: who.y, z: who.z, r: who.r, driving: p.driving, pace: p.driving ? p.car.v : Math.hypot(p.vx, p.vz) }, city.ground, p.car ? [...p.others, { ...p.car, ...p.size }] : p.others);
     stage.cams.city.orbit.target.set(at.x, 0, at.z); peek(at, p.driving ? p.size.half + 3 : 4);
   }
 }
