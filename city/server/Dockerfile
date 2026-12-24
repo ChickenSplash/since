@@ -1,7 +1,7 @@
 # Built from the city folder: docker build -f server/Dockerfile .
 FROM node:26-alpine AS build
 WORKDIR /src
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json tsconfig.json ./
 RUN npm ci --no-audit --no-fund
 COPY src src
 COPY server server

@@ -3,19 +3,24 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/pages/test.js --bundle --minify --format=iife --loader:.mp3=binary --outfile=dist/city.js",
-    "build:live": "esbuild src/pages/live.js --bundle --minify --format=iife --loader:.mp3=binary --outfile=../site/city/app.js",
-    "watch": "esbuild src/pages/test.js --bundle --format=iife --loader:.mp3=binary --outfile=dist/city.js --watch",
-    "server": "node --watch server/main.js",
-    "build:server": "esbuild server/main.js --bundle --minify --platform=node --format=cjs --outfile=dist/server.cjs",
-    "test": "node --test test/"
+    "build": "esbuild src/pages/test.ts --bundle --minify --format=iife --loader:.mp3=binary --outfile=dist/city.js",
+    "build:live": "esbuild src/pages/live.ts --bundle --minify --format=iife --loader:.mp3=binary --outfile=../site/city/app.js",
+    "watch": "esbuild src/pages/test.ts --bundle --format=iife --loader:.mp3=binary --outfile=dist/city.js --watch",
+    "server": "node --watch server/main.ts",
+    "build:server": "esbuild server/main.ts --bundle --minify --platform=node --format=cjs --outfile=dist/server.cjs",
+    "check": "tsc",
+    "test": "tsc && node --test 'test/*.test.ts'"
   },
   "dependencies": {
     "three": "^0.188.0",
     "ws": "^8.23.4"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "@types/ws": "^8.18.2",
     "esbuild": "^0.28.2",
-    "puppeteer-core": "^26.3.0"
+    "puppeteer-core": "^26.3.0",
+    "typescript": "^7.1.2"
   }
 }

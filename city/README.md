@@ -12,23 +12,23 @@ A voxel city that gains one resident a day. It is the `city` theme of [the Since
 
 | Folder | What is in it | May use |
 |---|---|---|
-| `src/city/` | The city's rules: who lives where, what stands where, what is solid, everybody's day and the traffic, and how they take to somebody in their way (`react.js`). Draws nothing, so it runs in Node too. | `models` |
+| `src/city/` | The city's rules: who lives where, what stands where, what is solid, everybody's day and the traffic, and how they take to somebody in their way (`react.ts`). Draws nothing, so it runs in Node too. | `models` |
 | `src/models/` | Every model, written as code, and the voxels they are made of. | `city` (numbers only) |
-| `src/play/` | Being somebody in the city. `player.js` is the rules of moving, and also draws nothing. The rest is the camera, the keys, the wardrobe and what is on the screen (`hud.js`, styled by `../site/city/play.css` on both pages). | `city`, `models`, `draw` |
+| `src/play/` | Being somebody in the city. `player.ts` is the rules of moving, and also draws nothing. The rest is the camera, the keys, the wardrobe and what is on the screen (`hud.ts`, styled by `../site/city/play.css` on both pages). | `city`, `models`, `draw` |
 | `src/draw/` | The picture: light, crowds, levels of detail, the camera and the pointer. | `city`, `models` |
-| `src/net/` | The line between the server and the browser. `wire.js` is what they say, used by both. The rest is the browser's end: `link.js` is the line, `shared.js` the residents, `company.js` the other visitors. | `city`, `play/looks.js` |
-| `server/` | The server. `world.js` runs the one city everybody sees, `visitors.js` keeps and checks who is walking about in it, `server.js` tells everybody. | `src/city`, `src/net`, `src/play` (`player.js`, `looks.js`) |
+| `src/net/` | The line between the server and the browser. `wire.ts` is what they say, used by both. The rest is the browser's end: `link.ts` is the line, `shared.ts` the residents, `company.ts` the other visitors. | `city`, `play/looks.ts` |
+| `server/` | The server. `world.ts` runs the one city everybody sees, `visitors.ts` keeps and checks who is walking about in it, `server.ts` tells everybody. | `src/city`, `src/net`, `src/play` (`player.ts`, `looks.ts`) |
 | `src/sound/` | Meows and music. | `city`, `models` |
-| `src/pages/` | One file for each page: `test.js` and `live.js`. They only connect the rest to buttons. | everything |
+| `src/pages/` | One file for each page: `test.ts` and `live.ts`. They only connect the rest to buttons. | everything |
 
 Things to keep true:
 
-- **The city is a function of the day.** `city(n + 1)` only ever adds to `city(n)`. `test/city.test.mjs` holds it to that.
-- **One layout.** `city/layout.js` says where everything stands. The picture and `city/ground.js` (what is solid) are both made from it, so they can't disagree.
-- **`city/` and `play/player.js` never touch the page, the clock or chance.** Time and input are handed to them, so a server can run the same files.
+- **The city is a function of the day.** `city(n + 1)` only ever adds to `city(n)`. `test/city.test.ts` holds it to that.
+- **One layout.** `city/layout.ts` says where everything stands. The picture and `city/ground.ts` (what is solid) are both made from it, so they can't disagree.
+- **`city/` and `play/player.ts` never touch the page, the clock or chance.** Time and input are handed to them, so a server can run the same files.
 - **The residents come from one of two places**, a `Town` of the page's own or a `SharedTown` moved by the server. They look the same to the picture, and `CityView.share()` swaps them.
-- **Visitors move in their own browser**, so it feels immediate, and tell the server 20 times a second. The server refuses what can't be (`visitors.js`) and puts them back. Others see them about a fifth of a second late.
-- **Everybody by hand is a box** (`city/boxes.js`), solid to each other and to the residents' cars. Whoever runs the town, a page or the server, fills in `town.inTheWay` before each tick, and that is all the residents know of them.
+- **Visitors move in their own browser**, so it feels immediate, and tell the server 20 times a second. The server refuses what can't be (`visitors.ts`) and puts them back. Others see them about a fifth of a second late.
+- **Everybody by hand is a box** (`city/boxes.ts`), solid to each other and to the residents' cars. Whoever runs the town, a page or the server, fills in `town.inTheWay` before each tick, and that is all the residents know of them.
 - **Nothing anybody types reaches anybody else.** Looks and names are picked from lists, and `lookOf()` throws away anything that isn't on them.
 - **Players are moved in equal steps** of 1/60 s from what is held down. The picture is drawn part way between two steps.
 

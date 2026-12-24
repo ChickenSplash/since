@@ -1,0 +1,20 @@
+{
+  // Only checks: esbuild makes what the browser and the server run, and Node reads the .ts files as they are.
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["node"],
+    "allowImportingTsExtensions": true,
+    // What Node can run by leaving the types out.
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    // Saying what fields a class has adds nothing to what is built. esbuild reads this too.
+    "useDefineForClassFields": false,
+    "skipLibCheck": true
+  },
+  "include": ["src", "server", "test"]
+}

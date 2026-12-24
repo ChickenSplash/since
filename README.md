@@ -18,6 +18,6 @@ Each theme has an address of its own, such as `/city`. The plain address picks o
 4. If `city/src` or `city/server` changed, also `docker compose up -d --build city`. Pages carry on by themselves meanwhile and rejoin.
 5. If `nginx.conf` changed, also `docker compose up -d --force-recreate site`: it is mounted as a single file, which a pull replaces.
 
-If the page and the server stop understanding each other, raise `VERSION` in `city/src/net/wire.js`: pages loaded before then keep a city of their own until they are reloaded.
+If the page and the server stop understanding each other, raise `VERSION` in `city/src/net/wire.ts`: pages loaded before then keep a city of their own until they are reloaded.
 
 Credits for the art, sounds and music are in `site/credits.txt`.
