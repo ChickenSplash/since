@@ -9,7 +9,10 @@ export const CHOICES = {
   ride: Object.keys(HALVES).map((k) => [k, MODELS[k][1].toLowerCase()]), paint: PAINT.map((c) => [c, 'paint', c]),
 };
 const any = (list) => list[Math.floor(Math.random() * list.length)][0];
-export const newName = () => nameOf(Math.floor(Math.random() * 1e6));
-export const chance = () => ({ ...Object.fromEntries(Object.keys(CHOICES).map((k) => [k, any(CHOICES[k])])), ride: 'car', name: newName() });
+const NAMES = 1e6;
+export const newWho = () => Math.floor(Math.random() * NAMES);
+export const chance = () => ({ ...Object.fromEntries(Object.keys(CHOICES).map((k) => [k, any(CHOICES[k])])), ride: 'car', who: newWho() });
+// Something that says it is a look, as one, or null: whatever comes over the line is only ever from the lists.
+export const lookOf = (l) => (l && Number.isInteger(l.who) && l.who >= 0 && l.who < NAMES && Object.keys(CHOICES).every((k) => CHOICES[k].some(([v]) => v === l[k])) ? Object.fromEntries([...Object.keys(CHOICES), 'who'].map((k) => [k, l[k]])) : null);
 // How a look is drawn.
-export const catOf = ({ fur, hat, jumper, ride, paint, name }) => ({ look: `cat-${fur}-${hat}`, a: jumper, ride, paint, name, sc: 1, id: 0 });
+export const catOf = ({ fur, hat, jumper, ride, paint, who }) => ({ look: `cat-${fur}-${hat}`, a: jumper, ride, paint, name: nameOf(who), sc: 1, id: 0 });

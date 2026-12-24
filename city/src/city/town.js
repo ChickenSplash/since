@@ -7,6 +7,7 @@ import { TILE, at, colStart, hash } from './city.js';
 import { MODELS, SIZE, FURS, EXTRAS, way, places } from '../models/models.js';
 import { search } from './search.js';
 import { nameOf } from './names.js';
+import { roomAhead, junctionTaken, impatient, crossingClear, stepAside } from './react.js';
 
 export const GROUND = 0.05, KERB = GROUND + 1;      // the road's surface, and that of pavements and lots
 const HALF = TILE / 2, LANE = SIZE.lane / 2, BEND = HALF - SIZE.pavement;
@@ -27,7 +28,7 @@ export function resident(id, home) {
     up: owl ? 17 + hash(id, 58) * 2 : 5.8 + hash(id, 58) * 3, bed: owl ? 4 + hash(id, 59) : 19.6 + hash(id, 59) * 3.6,
     pace: 6 + hash(id, 52) * 3, off: 2.4 + hash(id, 51) * 1.9, phase: hash(id, 60) * 90, seed: hash(id, 48), paint: PAINT[Math.floor(hash(id, 47) * PAINT.length)],
     ride: ride < 0.58 ? 'car' : ride < 0.7 ? 'taxi' : ride < 0.79 ? 'van' : ride < 0.86 ? 'milkFloat' : ride < 0.93 ? 'iceCreamVan' : 'bus',
-    home, seen: { name: null, level: 0, m: new Float32Array(16).fill(1, 15) }, x: 0, y: KERB, z: 0, r: 0, gone: 0,
+    home, seen: { name: null, level: 0, m: new Float32Array(16).fill(1, 15) }, x: 0, y: KERB, z: 0, r: 0, gone: 0, sx: 0, sz: 0,
   };
 }
 // How many are doing what, for the figures on the page.
@@ -40,6 +41,9 @@ export function census(cats) {
 export class Town {
   constructor(seed = 1) {
     this.state = seed; this.now = 0; this.cats = []; this.cars = [];
+    // Whoever is walking or driving about by hand, as boxes, and what is solid; and residents who have just
+    // meowed or honked at them, for whoever runs the town to take. See react.js.
+    this.inTheWay = []; this.ground = null; this.calls = [];
     this.crossings = new Map(); this.junctions = new Map(); this.edges = new Map(); this.taken = new Map();
   }
   random() { let t = this.state = (this.state + 0x6d2b79f5) | 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
@@ -113,7 +117,8 @@ export class Town {
   turned(l, x, z) { const c = Math.cos(l.turn * Math.PI / 2), s = Math.sin(l.turn * Math.PI / 2), m = (l.size - 1) * HALF; return { x: at(l.tx) + m + x * c + z * s, z: at(l.tz) + m - x * s + z * c }; }
   arrive(cat, p) {
     const w = way(p.lot.model, p.type, p.k), q = this.turned(p.lot, w.x, w.z);
-    Object.assign(cat, { at: p, x: q.x, z: q.z, y: KERB + w.y, inside: p.type === 'door', asleep: p.type === 'nap', path: null, car: null, wants: null, since: this.now });
+    if (p.type === 'door') cat.sx = cat.sz = 0;
+    Object.assign(cat, { at: p, bx: q.x, by: KERB + w.y, bz: q.z, x: q.x + cat.sx, z: q.z + cat.sz, y: KERB + w.y, inside: p.type === 'door', asleep: p.type === 'nap', path: null, car: null, wants: null, since: this.now });
     if (p.type !== 'door') cat.face = w.r + p.lot.turn * Math.PI / 2;
     const own = p.lot.id === cat.home, title = titleOf(p.lot);
     cat.doing = p.type === 'nap' ? (own ? 'napping on the roof' : p.lot.beds ? 'napping on a neighbour\'s roof' : `napping at the ${title}`)
@@ -241,15 +246,17 @@ export class Town {
     const { car } = cat, e = car.route[0], s = this.along(cat.start, e, car.half);
     const gone = e.leaving && e.L + e.leaving.s + e.leaving.P;
     if (gone && gone - s < e.leaving.half + car.half + 3) return false;
+    if (this.inTheWay.length) { const at = { edge: e, s, v: 0, half: car.half, cat: {} }; this.pose(at); if (roomAhead(this, at) < 1) return false; }
     if (e.cars.some((o) => (o.s > s ? o.s - s : s - o.s - 14) < o.half + car.half + 3) || this.cars.length >= this.most * 1.3) return false;
     car.edge = e; car.s = s; car.v = 0; e.cars.push(car); e.cars.sort((p, q) => q.s - p.s);
-    this.cars.push(car); cat.path = null; cat.inside = false;
+    this.cars.push(car); cat.path = null; cat.inside = false; cat.sx = cat.sz = 0;
     this.pose(car);
     return true;
   }
   curve(car) { return car.turn === 0 ? 2 * HALF : (HALF - BEND) * 2 + (car.turn === 1 ? BEND - LANE : BEND + LANE) * Math.PI / 2; }
-  pose(car) {
-    const { edge: e, s, prev: p, turn } = car, cat = car.cat;
+  // Where a car is, or would be at another point along its way.
+  pose(car, s = car.s, cat = car.cat) {
+    const { edge: e, prev: p, turn } = car;
     if (s >= 0) { cat.x = e.x + e.dx * s; cat.z = e.z + e.dz * s; cat.r = Math.atan2(e.dx, e.dz); } else {
       let u = s + car.P; const at0 = Math.atan2(p.dx, p.dz), lead = HALF - BEND;
       const bx = p.x + p.dx * p.L, bz = p.z + p.dz * p.L;
@@ -272,6 +279,7 @@ export class Town {
     for (const o of J.by) if (J.arms > 2 && !(turn === 0 && o.turn === 0 && (o.edge.d + 2) % 4 === n.d)) return false;
     const zebra = [this.crossing(J.i, J.j, ARM[(e.d + 2) % 4]), this.crossing(J.i, J.j, ARM[n.d])];
     if (zebra.some((c) => c.cats > 0)) { if (car.wait > 4) for (const c of zebra) c.hold = this.now + 2.5; else car.why = 'cats'; return false; }
+    if (this.inTheWay.length && junctionTaken(this, car, n, turn)) { car.why = 'blocked'; return false; }
     e.cars.splice(e.cars.indexOf(car), 1); e.leaving = car; n.cars.push(car);
     for (const c of zebra) c.cars++;
     Object.assign(car, { prev: e, edge: n, turn, zebra, J, wait: 0 }); car.route.shift(); car.P = this.curve(car); car.s = car.s - e.L - car.P;
@@ -284,10 +292,12 @@ export class Town {
     if (car.done) { car.grow -= dt * 3; if (car.grow <= 0) this.park(car); return; }
     if (car.grow < 1) { car.grow = Math.min(1, car.grow + dt * 3); return; }
     const last = car.route.length === 1;
-    if (!last && car.s > car.edge.L - car.half - 9 && car.s >= 0) { if (!this.enter(car)) car.wait += dt; }
+    let held = false; car.why = null;
+    if (!last && car.s > car.edge.L - car.half - 9 && car.s >= 0) { if (!this.enter(car)) car.wait += dt; held = car.why === 'blocked'; }
     const e = car.edge, k = e.cars.indexOf(car), lead = e.cars[k - 1];
     let end = car.route.length === 1 ? car.stop : e.L - car.half - 1;
     if (lead) end = Math.min(end, lead.s - lead.half - car.half - 3); else if (e.leaving && e.leaving !== car) end = Math.min(end, e.L + e.leaving.s + e.leaving.P - e.leaving.half - car.half - 3);
+    if (this.inTheWay.length || car.held) { const room = roomAhead(this, car); if (car.s + room < end) end = car.s + room; impatient(this, car, held || room < 1, dt); }
     const most = car.s < 0 && car.turn ? 15 : 25;
     car.v = Math.max(0, Math.min(most, car.v + 22 * dt, Math.sqrt(2 * 26 * Math.max(0, end - car.s))));
     car.s = Math.max(car.s, Math.min(end, car.s + car.v * dt));
@@ -313,6 +323,7 @@ export class Town {
       if (cat.at) {
         if (cat.until > this.now + 6 && !this.awake(cat) && !(cat.at.type === 'door' && cat.at.lot.id === cat.home)) cat.until = this.now + this.random() * 6;
         if (!cat.inside && cat.face !== undefined) cat.r = turnTo(cat.r, cat.face, dt * 5);
+        if (!cat.inside && (this.inTheWay.length || cat.sx || cat.sz)) this.aside(cat, cat.bx, cat.by, cat.bz, null, null, dt);
         if (this.now >= cat.until) this.decide(cat);
       } else if (cat.car?.edge) continue; else this.step(cat, dt);
     }
@@ -321,15 +332,20 @@ export class Town {
     const cars = [...this.cars], n = cars.length, first = Math.floor(n * this.turn / 7);
     for (let k = 0; k < n; k++) this.roll(cars[(first + k) % n], dt);
   }
+  // Puts a cat where it would be, or to one side of there if somebody is in the way.
+  aside(cat, x, y, z, dx, dz, dt) {
+    stepAside(this, cat, x, y, z, dx, dz, dt); const off = Math.hypot(cat.sx, cat.sz);
+    cat.x = x + cat.sx; cat.z = z + cat.sz; cat.y = off > 0.6 && this.ground ? Math.max(GROUND, this.ground.top(cat.x, cat.z, y + 2.1)) : y;
+  }
   step(cat, dt) {
     if (cat.inside) { if (this.now < cat.until) return; cat.inside = false; }
     let p = cat.path[cat.leg];
     if (p.cross && !p.on) {
-      if (p.cross.cars || this.now < p.cross.hold) { cat.waits = true; cat.d = 0; return; }
+      if (p.cross.cars || this.now < p.cross.hold || (this.inTheWay.length && !crossingClear(this, p))) { cat.waits = true; cat.d = 0; if (this.inTheWay.length || cat.sx || cat.sz) this.aside(cat, p.ox, p.oy, p.oz, null, null, dt); return; }
       p.on = true; p.cross.cats++;
     }
-    cat.waits = false;
-    const go = cat.pace * (p.hop || !this.awake(cat) ? 1.6 : 1) * dt; cat.d += go; cat.gone += go;
+    cat.waits = !!cat.stuck;
+    const go = cat.stuck ? 0 : cat.pace * (p.hop || !this.awake(cat) ? 1.6 : 1) * dt; cat.d += go; cat.gone += go;
     while (cat.d >= p.l) {
       if (p.on) { p.cross.cats--; p.on = false; }
       if (cat.leg === cat.path.length - 1) {
@@ -346,6 +362,7 @@ export class Town {
     cat.x = p.ox + (p.x - p.ox) * k; cat.z = p.oz + (p.z - p.oz) * k;
     cat.y = p.cross ? (Math.min(cat.d, p.l - cat.d) > SIZE.pavement - cat.off ? GROUND : KERB) : p.oy + (p.y - p.oy) * k + (p.hop ? Math.sin(k * Math.PI) * 5 : 0);
     if (p.l > 0.5) { const r = Math.atan2(p.x - p.ox, p.z - p.oz); cat.r = dt ? turnTo(cat.r, r, dt * 9) : r; }
+    if (dt && !p.hop && (this.inTheWay.length || cat.sx || cat.sz || cat.stuck)) this.aside(cat, cat.x, cat.y, cat.z, (p.x - p.ox) / p.l, (p.z - p.oz) / p.l, dt);
   }
   count() { return census(this.cats); }
 }

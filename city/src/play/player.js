@@ -1,42 +1,54 @@
 // Somebody who walks and drives about by hand. Everything here moves in equal steps and depends only
 // on the ground and on what was pressed, so a server can run it exactly as the browser does.
-import { model } from '../models/models.js';
 import { KERB } from '../city/town.js';
+import { CAT, depth, sizeOf } from '../city/boxes.js';
 
 export const STEP = 1 / 60;
-const WALK = 14, RUN = 29, JUMP = 34, FALL = 78;
-const WIDE = 1.5, TALL = 6.3, CLIMB = 2.1;       // half a cat's width, its height, and the highest step it takes in its stride
-const FAST = 58, BACK = 18, KERBS = 1.3;         // a car's speeds, and the highest step it takes
+export const RUN = 29, FAST = 58;                // the fastest on foot, and by car
+const WALK = 14, JUMP = 34, FALL = 78;
+const WIDE = CAT, TALL = 6.3, CLIMB = 2.1;       // half a cat's width, its height, and the highest step it takes in its stride
+const BACK = 18, KERBS = 1.3;                    // a car's speed backwards, and the highest step it takes
 const PI2 = Math.PI * 2;
 export const turnBy = (a, b) => { const d = (b - a) % PI2; return d > Math.PI ? d - PI2 : d < -Math.PI ? d + PI2 : d; };
 const FEET = [-WIDE, 0, WIDE].flatMap((x) => [-WIDE, 0, WIDE].map((z) => [x, z]));
 // What can be held down. ahead and across: -1 to 1. way: which way is ahead on foot. use: in or out of the car, or call it.
 export const IDLE = { ahead: 0, across: 0, way: 0, run: false, jump: false, use: false };
 
+const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
 export class Player {
   // ride: the model of its car
   constructor(ground, ride = 'car') {
-    Object.assign(this, { ground, ride, x: 0, y: KERB, z: 0, r: 0, vx: 0, vz: 0, vy: 0, air: false, gone: 0, driving: false, car: null, boarding: false, note: '' });
+    Object.assign(this, { ground, ride, x: 0, y: KERB, z: 0, r: 0, vx: 0, vz: 0, vy: 0, air: false, gone: 0, driving: false, car: null, boarding: false, note: '',
+      others: [] });                               // boxes (city/boxes.js) of whoever else is about, which are as solid as walls
   }
-  get size() { const m = model(this.ride); return { half: m.depth / 2 - 0.3, wide: m.width / 2 }; }
+  get size() { return sizeOf(this.ride); }
+  // Would they be in somebody else there? from: where they are now, as getting out again is always allowed
+  // (backwards, not on through them), or null if they aren't there yet.
+  meets(to, from) {
+    for (const o of this.others) { if (Math.abs(o.y - to.y) > Math.min(o.high, 6)) continue; const d = depth(to, o); if (d > 0 && !(from && d <= depth(from, o) + 1e-6 && far(to, o) >= far(from, o) - 1e-6)) return true; }
+    return false;
+  }
 
   // ---- finding room -----------------------------------------------------------------------------
   // Where a cat's feet would be at x, z, or null if it doesn't fit there.
-  stands(x, z, y = this.y, climb = CLIMB) {
+  stands(x, z, y = this.y, climb = CLIMB, fresh = false) {
     let floor = 0; for (const [a, b] of FEET) floor = Math.max(floor, this.ground.top(x + a, z + b, y + climb));
     const low = Math.max(floor, y) + 0.05;
     for (const [a, b] of FEET) if (this.ground.hit(x + a, z + b, low, low + TALL)) return null;
-    return this.car && !this.driving && this.under(this.car, x, z, WIDE) ? null : floor;
+    if (this.car && !this.driving && this.under(this.car, x, z, WIDE)) return null;
+    const me = { r: 0, half: WIDE, wide: WIDE };
+    return this.others.length && this.meets({ ...me, x, y: Math.max(y, floor), z }, fresh ? null : { ...me, x: this.x, z: this.z }) ? null : floor;
   }
   // The same for a car, felt out round its edge.
-  parks(x, z, r, y) {
+  parks(x, z, r, y, fresh = false) {
     const { half, wide } = this.size, s = Math.sin(r), c = Math.cos(r), n = Math.ceil(half * 2 / 2.4), m = Math.ceil(wide * 2 / 2.4), edge = [];
     for (let k = 0; k <= n; k++) for (const a of [-wide, wide]) edge.push([a, -half + k / n * half * 2]);
     for (let k = 1; k < m; k++) for (const b of [-half, half]) edge.push([-wide + k / m * wide * 2, b]);
     let floor = 0; for (const p of edge) { const [a, b] = p; p[0] = x + a * c + b * s; p[1] = z - a * s + b * c; floor = Math.max(floor, this.ground.top(p[0], p[1], y + KERBS)); }
     const low = Math.max(floor, y) + 0.05;
     for (const [a, b] of edge) if (this.ground.hit(a, b, low, low + 5)) return null;
-    return floor;
+    return this.others.length && this.meets({ x, y: floor, z, r, half, wide }, fresh ? null : { x: this.car.x, z: this.car.z, r: this.car.r, half, wide }) ? null : floor;
   }
   // Is a point within `room` of a car?
   under(car, x, z, room = 0) {
@@ -49,7 +61,7 @@ export class Player {
     for (let d = 0; d < 4000; d += 4) for (let k = 0, n = Math.max(1, Math.round(d * PI2 / 6)); k < n; k++) {
       const a = k / n * PI2, px = x + Math.sin(a) * d, pz = z + Math.cos(a) * d;
       if (!this.ground.onRoad(px, pz)) continue;
-      const floor = this.stands(px, pz, KERB); if (floor === null || floor < KERB - 0.1 || floor > KERB + 0.1) continue;
+      const floor = this.stands(px, pz, KERB, CLIMB, true); if (floor === null || floor < KERB - 0.1 || floor > KERB + 0.1) continue;
       return Object.assign(this, { x: px, y: floor, z: pz, vx: 0, vz: 0, vy: 0, air: false });
     }
     return this;
@@ -60,6 +72,9 @@ export class Player {
     if (this.car && this.parks(this.car.x, this.car.z, this.car.r, this.car.y) === null) { const { x, z } = this.car; if (this.driving) return this.spawn(x, z); this.car = null; }
     return this.driving || this.stands(this.x, this.z) !== null ? this : this.spawn(this.x, this.z);
   }
+
+  // Put somewhere by whoever is in charge, such as the server.
+  put({ x, y, z, r, driving, car }) { Object.assign(this, { x, y, z, r, driving, vx: 0, vz: 0, vy: 0, air: false, boarding: false, car: car && { ...car, v: 0, wheel: 0, fall: 0, bump: 0, grow: 1 } }); return this; }
 
   // ---- a step -------------------------------------------------------------------------------------
   step(input) {
@@ -122,7 +137,7 @@ export class Player {
     if (Math.abs(car.v) > 12) { this.note = 'Slow down first'; return; }
     this.driving = false;
     for (const [a, b] of [[wide + 2.6, 0], [-wide - 2.6, 0], [wide + 2.6, -half], [-wide - 2.6, -half], [0, -half - 2.6], [0, half + 2.6]]) {
-      const x = car.x + a * c + b * s, z = car.z - a * s + b * c, floor = this.stands(x, z, car.y);
+      const x = car.x + a * c + b * s, z = car.z - a * s + b * c, floor = this.stands(x, z, car.y, CLIMB, true);
       if (floor !== null) { car.v = car.wheel = 0; Object.assign(this, { x, y: floor, z, vx: 0, vz: 0, vy: 0 }); return; }
     }
     this.driving = true; this.note = 'No room to get out here';
@@ -133,7 +148,7 @@ export class Player {
     for (const d of [0, 6, 10, 14, 19, 25, 32]) for (let k = 0; k < 12; k++) for (const q of [0, Math.PI / 2]) {
       const a = this.r + k / 12 * PI2, x = this.x + Math.sin(a) * (d + this.size.half * 0.6), z = this.z + Math.cos(a) * (d + this.size.half * 0.6), r = Math.round(this.r / (Math.PI / 2)) * Math.PI / 2 + q;
       if (this.under({ x, z, r }, this.x, this.z, WIDE + 0.5)) continue;
-      const floor = this.parks(x, z, r, this.y); if (floor === null) continue;
+      const floor = this.parks(x, z, r, this.y, true); if (floor === null) continue;
       const score = d + (this.ground.onRoad(x, z) && floor < KERB - 0.5 ? 0 : 14) + (q ? 1 : 0);
       if (score < least) { least = score; best = { x, y: floor, z, r, v: 0, wheel: 0, fall: 0, bump: 0, grow: 0 }; }
     }

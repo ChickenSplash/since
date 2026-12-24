@@ -4,16 +4,20 @@ import { Stage, LEVELS, guess } from '../draw/stage.js';
 import { today, utc } from '../city/time.js';
 import { Sound } from '../sound/sound.js';
 import { Link } from '../net/link.js';
+import { Play } from '../play/play.js';
+import { Hud, SORRY } from '../play/hud.js';
 
 const $ = (id) => document.getElementById(id);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sound = new Sound('city/music/'), list = $('city-stats'), level = $('city-quality');
 // The residents are the server's, so everybody sees the same city. Without it, they are our own.
 const link = new Link(`${location.protocol.replace('http', 'ws')}//${location.host}/city/live`, { shared: (town) => stage.share(town), alone: () => stage.share(null) });
-let stage = null, raf = 0, before = 0, counted = 0, touched = false;
+let stage = null, me = null, hud = null, raf = 0, before = 0, counted = 0, touched = false;
 
 // The card, the bar on the right and the floor cover some of the window: the city sits in what is left.
 function arrange() {
+  // Walking about, the whole window is theirs.
+  if (me?.on) { stage.free = { x: 0, y: 0, w: innerWidth, h: innerHeight }; stage.size(); return; }
   const box = (q) => document.querySelector(q).getBoundingClientRect(), bar = box('#city-bar'), floor = box('.floor').top; let card = box('.card');
   // Either can be hidden, and then takes no room.
   if (away('card')) card = { right: 0, bottom: 0 };
@@ -29,6 +33,12 @@ for (const what of ['card', 'bar']) {
   const put = (gone) => { root.classList.toggle(`city-no-${what}`, gone); (gone ? show : hide).focus({ preventScroll: true }); if (!touched) arrange(); };
   hide.addEventListener('click', () => put(true)); show.addEventListener('click', () => put(false));
 }
+// Walking about among the residents, and whoever else is.
+function walk() { root.classList.add('city-playing'); touched = true; hud.start(); arrange(); }
+function left(why) {
+  root.classList.remove('city-playing'); arrange(); if (!why) return;
+  const note = Object.assign(document.createElement('div'), { id: 'city-said', className: 'panel', textContent: SORRY[why] }); note.setAttribute('role', 'status'); document.body.append(note); setTimeout(() => note.remove(), 6000);
+}
 function newDay() { stage.day = today(); stage.forget(); stage.city.show(stage.day, utc()); $('city-tomorrow').textContent = stage.tally(list); }
 function frame(now) {
   raf = requestAnimationFrame(frame);
@@ -37,23 +47,24 @@ function frame(now) {
   if (now - counted > 500) { counted = now; stage.census(list); }
   stage.pace(now - before);
   const dt = Math.min(0.1, (now - before) / 1000); before = now;
-  sound.hour(utc()); stage.frame(now, dt, utc(), { still });
+  sound.hour(utc()); stage.frame(now, dt, utc(), { still: still && !me.on });
 }
 function start() {
   if (!stage) {
     stage = new Stage($('city'), $('city-bubble'), sound); stage.top = 16;
     stage.levelled = (q) => { level.options[0].textContent = `auto${stage.auto && innerWidth >= 400 ? ` (${q.name.toLowerCase()})` : ''}`; };
+    me = new Play(stage, { link, left }); hud = new Hud(me); $('city-walk').addEventListener('click', walk);
     newDay(); stage.quality(guess());
     for (const e of ['pointerdown', 'wheel']) $('city').addEventListener(e, () => { touched = true; }, { passive: true });
     addEventListener('resize', () => { if (stage.on) arrange(); });
-    window.cityTheme.stage = stage;
+    Object.assign(window.cityTheme, { stage, me });
   }
   stage.on = true; before = performance.now(); arrange(); link.open(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
 }
 // Nobody needs telling about a city they can't see.
 let asleep = 0;
 document.addEventListener('visibilitychange', () => { clearTimeout(asleep); if (!stage?.on) return; if (document.hidden) asleep = setTimeout(() => link.close(), 20000); else link.open(); });
-function stop() { cancelAnimationFrame(raf); clearTimeout(asleep); link.close(); if (stage) { stage.on = false; stage.held.clear(); stage.forget(); } sound.setMusic(false); }
+function stop() { me?.stop(); cancelAnimationFrame(raf); clearTimeout(asleep); link.close(); if (stage) { stage.on = false; stage.held.clear(); stage.forget(); } sound.setMusic(false); }
 
 level.append(new Option('auto', 'auto'), ...LEVELS.map((q, k) => new Option(q.name.toLowerCase(), k)));
 level.addEventListener('change', () => { stage.auto = level.value === 'auto'; stage.paces = []; stage.slow = 0; stage.quality(stage.auto ? guess() : Number(level.value)); });

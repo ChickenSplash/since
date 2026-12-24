@@ -1,0 +1,13 @@
+// Stands in the road in front of a car on the test page, then drives down a pavement at somebody, and takes pictures.
+// node dev/block.mjs <folder for pictures>
+import puppeteer from 'puppeteer-core';
+import { mkdirSync } from 'node:fs';
+const [out] = process.argv.slice(2), wait = (ms) => new Promise((r) => setTimeout(r, ms)); mkdirSync(out, { recursive: true });
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome-stable', headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=vulkan', '--enable-features=Vulkan', '--mute-audio'] });
+const p = await b.newPage(); await p.setViewport({ width: 1300, height: 800 }); p.on('pageerror', (e) => console.log('ERR', e.stack.slice(0, 400)));
+await p.goto(`${new URL('../index.html', import.meta.url).href}#day=157&hour=13&bare`); await wait(1500); await p.evaluate(() => document.querySelector('#walk').click()); await wait(500);
+await p.waitForFunction(() => { const { me, cityView: v } = work, t = v.town, car = t.cars.find((k) => k.s > 10 && k.grow === 1 && k.edge.L - k.s > 60 && k.route.length > 1), at = {}; if (!car) return false; window.heard = []; const was = v.called; v.called = (c) => { heard.push(c.car?.edge ? 'honk' : 'meow'); was(c); }; t.pose(car, car.s + car.half + 18, at); me.player.put({ ...at, y: 0.05, r: at.r + Math.PI, driving: false, car: null }); me.follow.yaw = at.r + 0.9; me.follow.tilt = 0.5; me.follow.zoom(2.6); window.car = car; return true; });
+await wait(14000); await p.screenshot({ path: `${out}/queue.png` }); console.log('standing in the road:', await p.evaluate(() => `${work.cityView.town.cars.filter((k) => k.v === 0 && k.edge === car.edge).length} cars stopped, ${JSON.stringify(heard)}`));
+await p.evaluate(() => { heard.length = 0; const { me, cityView: v } = work, t = v.town, c = t.cats.find((k) => k.path && !k.inside && !k.path[k.leg].cross && k.path[k.leg].l - k.d > 30 && k.y > 1 && [...Array(12).keys()].every((n) => me.player.parks(k.x - Math.sin(k.r) * n * 4, k.z - Math.cos(k.r) * n * 4, k.r, 1.05, true) !== null || n < 3)); window.cat = c; if (!c) return; const x = c.x - Math.sin(c.r) * 42, z = c.z - Math.cos(c.r) * 42; me.player.put({ x, y: 1.05, z, r: c.r, driving: true, car: { x, y: 1.05, z, r: c.r } }); me.follow.yaw = c.r + Math.PI; me.follow.zoom(0.5); });
+if (await p.evaluate(() => !!cat)) { await p.keyboard.down('w'); await wait(1350); await p.screenshot({ path: `${out}/dodge.png` }); await wait(500); await p.keyboard.up('w'); console.log('driving at a cat:', await p.evaluate(() => `${JSON.stringify(heard)}, it is ${Math.hypot(cat.sx, cat.sz).toFixed(1)} aside`)); } else console.log('no clear pavement this time');
+await b.close();

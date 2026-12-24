@@ -45,20 +45,6 @@ label { white-space: nowrap; }
 #mock .mid { font-size: 44px; margin-top: 18px; }
 #mock .small { color: var(--soft); }
 .bare footer, .bare aside, .bare nav, .bare #tags { display: none !important; }
-/* Walking about: what you look like on the left, the keys along the bottom. */
-#me, #keys, #told { position: fixed; display: none; }
-.playing #me { display: grid; gap: 10px; left: 15px; top: 72px; width: 236px; padding: 12px 14px; }
-.playing #keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; left: 50%; bottom: 15px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 30px); padding: 8px 14px; color: var(--soft); }
-.playing #told:not([hidden]) { display: block; left: 50%; bottom: 76px; transform: translateX(-50%); padding: 8px 14px; color: var(--accent); }
-.playing footer, .playing #info, body:not(.driving) .drives, .driving .walks { display: none !important; }
-kbd { font: inherit; color: var(--ink); background: var(--blush); padding: 1px 7px; margin-right: 2px; }
-.who { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.who b { font-weight: 400; font-size: 26px; line-height: 1; color: var(--accent); }
-.pick > span { color: var(--soft); }
-.pick > div { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
-.pick button { padding: 3px 8px; }
-.pick button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-.pick .swatch { width: 21px; height: 21px; padding: 0; box-shadow: inset 0 0 0 3px var(--line); }
-.pick .swatch[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--line), 0 0 0 3px var(--accent); }
-.bare #me, .bare #keys { display: none !important; }
+/* Walking about: the rest is in site/city/play.css. */
+.playing footer, .playing #info, .playing nav, .playing #hide { display: none !important; }
 @media (max-width: 720px) { nav { max-width: calc(100vw - 165px); flex-wrap: wrap; } .gap { display: none; } aside { top: 150px; } aside#info { width: auto; padding: 8px 10px; } #stats { display: none; } .hint { display: none; } #list { bottom: 110px; width: 150px; } }

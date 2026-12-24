@@ -1,11 +1,11 @@
 // The panel for choosing what you look like. Every change shows at once on the cat in the street.
-import { CHOICES, newName } from './looks.js';
+import { CHOICES, newWho, catOf } from './looks.js';
 
 const TITLES = { fur: 'Fur', hat: 'Hat', jumper: 'Jumper', ride: 'Car', paint: 'Paint' };
 const make = (tag, props = {}, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside); return e; };
 
 export function wardrobe(box, look, changed) {
-  const name = make('b', { textContent: look.name });
+  const name = make('b', { textContent: catOf(look).name });
   const set = (k, v) => { look[k] = v; changed({ ...look }); };
   const rows = Object.entries(CHOICES).map(([k, list]) => {
     const buttons = list.map(([value, title, colour], n) => {
@@ -17,6 +17,6 @@ export function wardrobe(box, look, changed) {
     });
     return make('div', { className: 'pick' }, make('span', { textContent: TITLES[k] }), make('div', {}, ...buttons));
   });
-  const again = make('button', { type: 'button', textContent: 'new name', onclick: () => { set('name', newName()); name.textContent = look.name; again.blur(); } });
+  const again = make('button', { type: 'button', textContent: 'new name', onclick: () => { set('who', newWho()); name.textContent = catOf(look).name; again.blur(); } });
   box.replaceChildren(make('div', { className: 'who' }, name, again), ...rows);
 }

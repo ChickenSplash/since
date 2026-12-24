@@ -6,8 +6,7 @@ import { Sound, TRACKS } from '../sound/sound.js';
 import { Stage, LEVELS, guess } from '../draw/stage.js';
 import { Play } from '../play/play.js';
 import { Link } from '../net/link.js';
-import { chance } from '../play/looks.js';
-import { wardrobe } from '../play/wardrobe.js';
+import { Hud, SORRY } from '../play/hud.js';
 import { today as now_, date, utc } from '../city/time.js';
 
 const $ = (id) => document.getElementById(id);
@@ -71,12 +70,6 @@ function pick(name) { state.model = name; showModels(); fit(); if (name !== 'all
   }
 }
 
-// ---- walking about as yourself ----------------------------------------------------------------
-let quiet = 0, look = chance();
-const playing = (on) => { document.body.classList.toggle('playing', on); $('walk').textContent = on ? 'Stop walking' : 'Walk about'; $('walk').classList.toggle('on', on); $('told').hidden = true; };
-const me = new Play(stage, { told: (text) => { $('told').textContent = text; $('told').hidden = false; clearTimeout(quiet); quiet = setTimeout(() => { $('told').hidden = true; }, 2200); }, left: () => playing(false) });
-$('walk').onclick = () => { if (me.on) return me.stop(); play(false); wardrobe($('me'), look, (l) => { look = l; me.wear(l); }); playing(true); me.start(look); };
-
 // ---- the shared city ------------------------------------------------------------------------
 // Today, right now, from a server started with `npm run server`.
 const link = new Link(asked.get('server') ?? 'ws://localhost:3400', { shared: (town) => stage.share(town), alone: () => stage.share(null) });
@@ -84,6 +77,11 @@ $('shared').onchange = (e) => {
   if (!e.target.checked) { link.close(); stage.share(null); return; }
   play(false); $('cycle').checked = state.cycle = false; $('live').checked = state.live = true; state.hour = utc(); setDay(today); link.open();
 };
+
+// ---- walking about as yourself ----------------------------------------------------------------
+const playing = (on) => document.body.classList.toggle('playing', on);
+const me = new Play(stage, { link, left: (why) => { playing(false); if (why) alert(SORRY[why]); } }), hud = new Hud(me);
+$('walk').onclick = () => { play(false); playing(true); hud.start(); };
 
 // ---- controls -------------------------------------------------------------------------------
 function setView(v) {
@@ -137,7 +135,6 @@ function frame(now) {
   $('clock').textContent = `${String(Math.floor(state.hour)).padStart(2, '0')}:${String(Math.floor(state.hour % 1 * 60)).padStart(2, '0')}${state.live ? ' UTC' : ''}`;
   // The time was dragged somewhere else: put everyone where they would be by then.
   if (moved && state.view === 'city' && now - settled > 200) { moved = false; settled = now; cityView.town.settle(state.hour); if (stage.chosen?.item) stage.choose(null); }
-  document.body.classList.toggle('driving', me.on && me.player.driving);
   stage.frame(now, dt, state.hour, { still: state.still, light: state.view === 'models' && state.live ? 13 : state.hour });
   if (state.view === 'models') for (const l of modelView.labels) if (l.tag) {
     const p = l.at.clone().project(stage.cam.camera); l.tag.hidden = p.z > 1; l.tag.style.transform = `translate(${(p.x + 1) / 2 * innerWidth}px, ${(1 - p.y) / 2 * innerHeight}px) translate(-50%, 0)`;

@@ -53,7 +53,7 @@
   position: fixed;
   z-index: 1;
   right: calc(4 * var(--s));
-  top: 50%;
+  top: calc(50% - 6 * var(--s));           /* the middle of what the floor leaves */
   transform: translateY(-50%);
   margin: 0;
   padding: calc(5 * var(--u)) calc(6 * var(--u));
@@ -108,6 +108,29 @@
 [data-theme="city"]:not(.city-no-card) #city-show-card,
 [data-theme="city"]:not(.city-no-bar) #city-show-bar, .no-city .city-hide, .no-city .city-show { display: none; }
 
+/* Joining in. While walking about (city/play.css) everything else makes room. */
+#city-walk {
+  --fill: var(--accent);
+  position: fixed;
+  z-index: 1;
+  left: 50%;
+  bottom: calc(20 * var(--s));
+  transform: translateX(-50%);
+  margin: 0;
+  border: 0;
+  padding: calc(4 * var(--u)) calc(9 * var(--u));
+  color: #fff;
+  font: inherit;
+  font-size: 1.25em;
+  line-height: 1;
+  cursor: url("../img/cursor.png") 1 1, pointer;
+}
+#city-walk:is(:hover, :focus-visible) { --fill: var(--cream); color: var(--accent); outline: none; }
+#city-said { position: fixed; z-index: 2; left: 50%; bottom: calc(45 * var(--s)); transform: translateX(-50%); margin: 0; padding: calc(3 * var(--u)) calc(5 * var(--u)); width: max-content; max-width: 90vw; }
+[data-theme="city"] { --hud-floor: calc(12 * var(--s)); }
+[data-theme="city"].city-playing .stage { visibility: hidden; }
+[data-theme="city"].city-playing :is(#city-bar, .city-show, #city-walk, .floor .sprite), :root:not([data-theme="city"]) .hud, .no-city #city-walk { display: none !important; }
+
 /* Who or what was clicked. */
 #city-bubble {
   position: fixed;
@@ -123,6 +146,10 @@
 }
 #city-bubble b { font-weight: 400; font-size: 1.25em; color: var(--accent); }
 
+/* A lower window has less room for the bar. */
+@media (max-height: 830px), (min-width: 1700px) and (max-height: 1040px) { #city-tomorrow { display: none; } }
+@media (max-height: 750px), (min-width: 1700px) and (max-height: 940px) { #city-stats > div { padding: 0; } #city-bar hr { margin: calc(1.5 * var(--u)) 0; } #city-bar { padding-block: calc(3 * var(--u)); } }
+
 @media not ((min-width: 1000px) and (min-height: 680px)) {
   [data-theme="city"] .stage { justify-content: center; align-items: flex-start; padding: calc(27 * var(--s)) calc(4 * var(--s)) 0; }
   /* A shorter card, leaving more of the window to the city. */
@@ -134,8 +161,19 @@
   #city-bar { top: auto; bottom: calc(43 * var(--s)); right: 50%; transform: translateX(50%); min-width: 0; padding: calc(2 * var(--u)) calc(3 * var(--u)); }
   #city-bar .city-hide { position: static; flex: none; order: 1; }
   [data-theme="city"]:not(.city-no-bar) #city-bar { display: flex; align-items: center; gap: calc(4 * var(--u)); }
+  /* Above the bar, or in its place if that is put away. */
+  #city-walk { bottom: calc(43 * var(--s) + 16 * var(--t) + 16 * var(--u)); }
+  [data-theme="city"].city-no-bar #city-walk { bottom: calc(43 * var(--s)); }
   .city-set { flex-direction: row; gap: calc(5 * var(--u)); }
   .city-set label { gap: calc(2 * var(--u)); white-space: nowrap; }
+}
+
+/* A phone on its side: the card to the left, the rest to the right. */
+@media (max-height: 560px) and (min-width: 740px) {
+  [data-theme="city"] .stage { justify-content: flex-start; }
+  #city-bar { right: calc(4 * var(--s)); bottom: calc(20 * var(--s)); transform: none; }
+  #city-walk { left: auto; right: calc(4 * var(--s)); bottom: calc(20 * var(--s) + 16 * var(--t) + 16 * var(--u)); transform: none; }
+  [data-theme="city"].city-no-bar #city-walk { bottom: calc(20 * var(--s)); }
 }
 
 /* The walking cat neither gets in the way of a tap nor widens the page at its right edge. */

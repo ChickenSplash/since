@@ -20,7 +20,7 @@ export const LEVELS = [
 // Best is only for those who ask. Starts at High, or lower on small machines.
 export const guess = () => 1 + ((navigator.hardwareConcurrency ?? 8) <= 4 || (navigator.deviceMemory ?? 8) <= 4 ? 1 : 0);
 
-const LIFE = [['walking', 'Walking'], ['driving', 'Driving'], ['out', 'Out at parks and shops'], ['inside', 'Shopping and visiting'], ['napping', 'Napping'], ['home', 'At home']];
+const LIFE = [['walking', 'Walking'], ['driving', 'Driving'], ['out', 'Out at parks and shops'], ['inside', 'Shopping and visiting'], ['napping', 'Napping'], ['home', 'At home'], ['visitors', 'Visitors']];
 
 export class Stage {
   // others: more views to switch between, by name. picked: what a click on one of theirs does.
@@ -166,7 +166,7 @@ export class Stage {
     if (!thing) return;
     this.lights.city[0].set(); this.said = ''; this.describe(); this.city.poke(thing);
     const { item, lot } = thing;
-    if (item) { if (item.car?.edge) this.sound.model(item.ride); else this.sound.cat(item); } else this.sound.model(lot.site ? 'site' : lot.model);
+    if (item) { if (item.car?.edge || item.driving) this.sound.model(item.ride); else this.sound.cat(item); } else this.sound.model(lot.site ? 'site' : lot.model);
   }
   forget() { this.hover = this.chosen = null; for (const l of Object.values(this.lights).flat()) l?.set(); this.bubble.hidden = true; }
 
@@ -188,14 +188,14 @@ export class Stage {
     this.census(list);
     return site ? `Tomorrow: ${MODELS[site.model][1].replace(/ \(.*/, '').toLowerCase()} opens` : 'Tomorrow: someone takes a free bed';
   }
-  census(list) { const n = this.city.town.count(); for (const b of list.querySelectorAll('[data-life]')) b.textContent = n[b.dataset.life].toLocaleString('en-GB'); }
+  census(list) { const n = { ...this.city.town.count(), visitors: this.city.visiting.length }; for (const b of list.querySelectorAll('[data-life]')) b.textContent = n[b.dataset.life].toLocaleString('en-GB'); }
 
   // ---- the bubble -----------------------------------------------------------------------------
   // Over whatever was clicked, saying who it is. It stays with a cat as it walks.
   describe() {
     const { item, lot } = this.chosen;
     let lines;
-    if (item) lines = [item.name, `resident ${item.id}, moved in ${date(item.id)}`, item.doing]; else {
+    if (item?.visitor) lines = [item.name, 'somebody like you, just visiting', item.doing]; else if (item) lines = [item.name, `resident ${item.id}, moved in ${date(item.id)}`, item.doing]; else {
       const title = MODELS[lot.model][1].replace(/ \(.*/, '');
       lines = lot.site ? ['Building site', `${title}, opens tomorrow`] : [title, `built on day ${lot.day}`];
       if (lot.people && !lot.site) {
@@ -208,9 +208,10 @@ export class Stage {
   }
   floatBubble() {
     if (!this.chosen) return;
+    const gone = this.chosen.item?.visitor && !this.city.visiting.includes(this.chosen.item); if (gone) { this.choose(null); return; }
     const { item } = this.chosen, b = this.bubble, lot = this.chosen.lot ?? (item.inside && item.at?.lot), spot = this.spot ??= new THREE.Vector3();
     this.describe();
-    if (item && !lot) spot.set(item.x, item.y + (item.car?.edge ? 13 : 10), item.z); else spot.set(lot.at.x, (lot.site ? 32 : lot.height) + 2, lot.at.z);
+    if (item && !lot) spot.set(item.x, item.y + (item.car?.edge || item.driving ? 13 : 10), item.z); else spot.set(lot.at.x, (lot.site ? 32 : lot.height) + 2, lot.at.z);
     spot.project(this.cam.camera);
     const w = b.offsetWidth / 2 + 12, x = (spot.x + 1) / 2 * innerWidth, y = (1 - spot.y) / 2 * innerHeight - 10;
     b.style.visibility = spot.z > 1 || x < -80 || x > innerWidth + 80 || y > innerHeight + 80 ? 'hidden' : 'visible';

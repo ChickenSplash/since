@@ -29,11 +29,13 @@ export class Sound {
     if (this.context.state === 'suspended') this.context.resume();
     if (this.music && !this.player) this.next();
   }
-  async play(clip, rate, loud = 1) {
+  // over: true lets it sound along with whatever else is
+  async play(clip, rate, loud = 1, over = false) {
     if (!this.meows || !this.context) return;
     const buffer = await this.ready.get(clip), s = this.context.createBufferSource(), g = this.context.createGain();
     s.buffer = buffer; s.playbackRate.value = rate * (0.98 + Math.random() * 0.04);                    // never quite the same twice
     g.gain.value = loud; s.connect(g).connect(this.out);
+    if (over) { s.start(); return; }
     if (this.last) this.last.gain.setTargetAtTime(0, this.context.currentTime, 0.04);                  // one at a time
     this.last = g; s.start(); this.played = { clip, rate };
   }
@@ -41,6 +43,12 @@ export class Sound {
   cat(cat) {
     if (cat.asleep) return this.play('purr', 0.9 + hash(cat.id, 64) * 0.4, 0.9);
     const v = voiceOf(cat.look); this.play(v.clip, v.rate * (cat.sc < 0.8 ? 1.22 : 1) * (0.95 + hash(cat.id, 64) * 0.1), v.loud);
+  }
+
+  // A resident crying out in the street, or honking. Not more than a few at once.
+  call(cat, loud) {
+    const now = performance.now(); this.recent = (this.recent ?? []).filter((t) => now - t < 1200); if (this.recent.length >= 3) return; this.recent.push(now);
+    const v = voiceOf(cat.car?.edge ? cat.ride : cat.look); this.play(v.clip, v.rate * 1.08, v.loud * loud, true);
   }
 
   // ---- music ------------------------------------------------------------------------------------

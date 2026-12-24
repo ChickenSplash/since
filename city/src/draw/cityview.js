@@ -25,6 +25,8 @@ export class CityView {
     this.scene.add(this.clouds);
   }
 
+  // Everybody here by hand: whoever is at this screen, and whoever the server says is at others.
+  get visiting() { return [...this.guests, ...(this.town.company?.list ?? [])]; }
   // Hands the residents over to somebody else, such as the server (net/shared.js), or back to a town of our own.
   share(town) { this.town = town ?? new Town(Math.floor(Math.random() * 1e9)); if (this.city) this.town.open(this.city, this.hour); this.owed = 1; }
 
@@ -75,9 +77,9 @@ export class CityView {
     const hit = this.hit(ray.ray), far = (hit?.away ?? Infinity) + 8, lot = hit?.lot, p = new THREE.Vector3();
     const zoom = innerHeight / (2 * Math.tan(camera.fov * Math.PI / 360));
     let found = lot ? { lot, parts: [lot.at] } : null, best = 1;
-    for (const item of this.town.cats) {
+    for (const item of [...this.town.cats, ...(this.town.company?.list ?? [])]) {
       if (!item.seen.name) continue;
-      const size = item.car?.edge ? 8 : 4, away = p.set(item.x, item.y + size * 0.9, item.z).distanceTo(camera.position);
+      const size = item.car?.edge || item.driving ? 8 : 4, away = p.set(item.x, item.y + size * 0.9, item.z).distanceTo(camera.position);
       if (away > far) continue;
       p.project(camera);
       const near = Math.hypot((p.x + 1) / 2 * innerWidth - x, (1 - p.y) / 2 * innerHeight - y) / Math.max(8, size * zoom / away);
@@ -128,6 +130,8 @@ export class CityView {
   }
   people(t, facing, hour) {
     this.town.tick(Math.min(0.1, this.owed), hour); this.owed = 0; this.high.fresh = false;
+    // Anybody who has just meowed or honked at someone gives a hop.
+    for (const id of this.town.calls.splice(0)) { const c = this.town.cats[id - 1]; if (c && !c.inside) { c.hop = t; this.called?.(c); } }
     const eye = this.eye, crowd = this.crowd, marks = this.marks, lights = []; crowd.begin(eye); marks.begin(eye);
     for (const c of this.town.cats) {
       c.seen.name = null;
@@ -141,10 +145,11 @@ export class CityView {
       // Sleepy Zs, and hearts from anyone having a nice time.
       if (c.at && (c.asleep || c.phase % 1 < 0.45)) { const p = (t * 0.3 + c.phase) % 1; marks.add(c.asleep ? 'zed' : 'heart', null, c.x + Math.sin(p * 6) * 0.8, c.y + (c.asleep ? 6 : 8.5 * c.sc) + p * 7, c.z, facing, 0, Math.max(0.01, Math.sin(p * Math.PI)), 1, null, 0); }
     }
-    for (const g of this.guests) {
-      if (g.car) { this.car(g, g.driving ? g.seen : null, g.car.x, g.car.y, g.car.z, g.car.r, g.car.grow, g.car.lean, t); if (g.driving) lights.push({ ride: g.ride, ...g.car }); }
+    for (const g of this.visiting) {
+      const jump = (t - (g.hop ?? -9)) / 0.45, up = jump < 1 ? Math.sin(jump * Math.PI) * 5 : 0; g.seen.name = null;
+      if (g.car) { this.car(g, g.driving ? g.seen : null, g.car.x, g.car.y + (g.driving ? up : 0), g.car.z, g.car.r, g.car.grow, g.car.lean, t); if (g.driving) lights.push({ ride: g.ride, ...g.car }); }
       if (g.driving) continue;
-      if (g.air) crowd.add(g.look, g.seen, g.x, g.y, g.z, g.r, 0, g.sc, 1.08, g.a, 0); else if (g.moving) this.stroll(g, g.seen, g.y); else crowd.add(g.look, g.seen, g.x, g.y, g.z, g.r, Math.sin(t * 1.3) * 0.03, g.sc, 1 + Math.sin(t * 2.6) * 0.015, g.a, 0);
+      if (g.air || up) crowd.add(g.look, g.seen, g.x, g.y + up, g.z, g.r, 0, g.sc, 1.08, g.a, 0); else if (g.moving) this.stroll(g, g.seen, g.y); else crowd.add(g.look, g.seen, g.x, g.y, g.z, g.r, Math.sin(t * 1.3) * 0.03, g.sc, 1 + Math.sin(t * 2.6) * 0.015, g.a, 0);
     }
     crowd.end(); marks.end();
     if (uniforms.uNight.value > 0.01) this.lit.cars(lights);
