@@ -121,6 +121,9 @@ export class Stage {
   // press that stays put does.
   listen() {
     const { canvas, held } = this;
+    // A page that has been selected, by Ctrl+A say, would have the browser drag a picture of the city about instead.
+    canvas.addEventListener('pointerdown', () => getSelection()?.removeAllRanges());
+    addEventListener('dragstart', (e) => { if (this.pressed || e.target === canvas) e.preventDefault(); });
     canvas.addEventListener('pointerdown', (e) => { if (!this.pressed) this.pressed = { id: e.pointerId, x: e.clientX, y: e.clientY, button: e.button, moved: false }; else this.pressed.moved = true; });
     canvas.addEventListener('pointermove', (e) => {
       const p = this.pressed;

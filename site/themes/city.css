@@ -26,7 +26,7 @@
 [data-theme="city"] body::before, [data-theme="city"] .hearts { display: none; }
 
 /* Smooth, unlike the other backgrounds, and it takes the pointer. */
-#city { image-rendering: auto; pointer-events: auto; touch-action: none; cursor: grab; }
+#city { image-rendering: auto; pointer-events: auto; -webkit-user-select: none; user-select: none; touch-action: none; cursor: grab; }
 .no-city #city, .no-city #city-bar { display: none !important; }
 
 [data-theme="city"] .stage { justify-content: flex-start; padding-left: calc(8 * var(--s)); pointer-events: none; }
@@ -129,6 +129,7 @@
 #city-said { position: fixed; z-index: 2; left: 50%; bottom: calc(45 * var(--s)); transform: translateX(-50%); margin: 0; padding: calc(3 * var(--u)) calc(5 * var(--u)); width: max-content; max-width: 90vw; }
 [data-theme="city"] { --hud-floor: calc(12 * var(--s)); }
 [data-theme="city"].city-playing .stage { visibility: hidden; }
+[data-theme="city"].city-playing body { -webkit-user-select: none; user-select: none; }
 [data-theme="city"].city-playing :is(#city-bar, .city-show, #city-walk, .floor .sprite), :root:not([data-theme="city"]) .hud, .no-city #city-walk { display: none !important; }
 
 /* Who or what was clicked. */

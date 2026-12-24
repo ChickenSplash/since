@@ -39,5 +39,6 @@ Things to keep true:
 - `node dev/still.mjs <folder>` takes pictures with chance taken out, to compare before and after a change that should alter nothing.
 - `node dev/meet.mjs <address> <folder> [container]` has a desktop and a phone meet, and walk on while the server goes away.
 - `node dev/block.mjs <folder>` stands in front of a car and drives at a cat.
+- `node dev/drag.mjs <address> [firefox]` looks round after everything that could get the page selected, which once had the browser drag the picture instead.
 - `node dev/walk.mjs <folder> [hour]` walks and drives about with real key presses.
 - `dev/nest.sh node dev/real.mjs 157 3650` measures speed in a real, invisible Firefox. Add `walk` to measure while driving.
