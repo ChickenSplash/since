@@ -6,9 +6,11 @@ import type { Shape } from '../models/models.ts';
 import type { Plan, Tile } from './layout.ts';
 
 const LOW = 9;                       // things lower than this can be stood on; the rest have no top
+const AIR = 1;                       // how much room a camera needs round it
 const tileAt = (v: number) => Math.floor(v / TILE) + 1;
 
-interface Post { x: number; z: number; r: number; top: number }
+// r: how far round it is solid. wide and high: how big all of it is, leaves too.
+interface Post { x: number; z: number; r: number; top: number; wide: number; high: number }
 interface Point { x: number; y: number; z: number }
 
 export class Ground {
@@ -18,9 +20,9 @@ export class Ground {
     this.plan = plan; this.tiles = new Map(); this.posts = new Map();
     for (const t of plan.tiles) for (let a = 0; a < t.size; a++) for (let b = 0; b < t.size; b++) this.tiles.set(this.key(t.tx + a, t.tz + b), t);
     for (const t of plan.things) {
-      const m = model(t.name), k = t.sc ?? 1, high = m.height * k, r = Math.max(1.2, m.girth * k), post = { x: t.x, z: t.z, r, top: high < LOW ? t.y + high : Infinity };
+      const m = model(t.name), k = t.sc ?? 1, high = m.height * k, r = Math.max(1.2, m.girth * k), wide = Math.max(r, m.width * k / 2), post = { x: t.x, z: t.z, r, top: high < LOW ? t.y + high : Infinity, wide, high: t.y + high };
       // Under every tile it reaches into, so only one tile need be looked at.
-      for (let tx = tileAt(t.x - r); tx <= tileAt(t.x + r); tx++) for (let tz = tileAt(t.z - r); tz <= tileAt(t.z + r); tz++) { const n = this.key(tx, tz); if (!this.posts.has(n)) this.posts.set(n, []); this.posts.get(n)!.push(post); }
+      for (let tx = tileAt(t.x - wide - AIR); tx <= tileAt(t.x + wide + AIR); tx++) for (let tz = tileAt(t.z - wide - AIR); tz <= tileAt(t.z + wide + AIR); tz++) { const n = this.key(tx, tz); if (!this.posts.has(n)) this.posts.set(n, []); this.posts.get(n)!.push(post); }
     }
   }
   key(tx: number, tz: number) { return (tx + 4096) * 8192 + tz + 4096; }
@@ -49,6 +51,21 @@ export class Ground {
   }
   hit(x: number, z: number, low: number, high: number) { if (this.wall(x, z, low, high)) return true; for (const p of this.near(x, z)) if (p.top > low) return true; return false; }
   onRoad(x: number, z: number) { return !!this.tile(x, z)?.name.startsWith('road'); }
+  // Is there room for a camera: nothing within AIR of it, leaves and all?
+  airy(x: number, y: number, z: number) {
+    for (const a of [-AIR, 0, AIR]) for (const b of [-AIR, 0, AIR]) if (this.wall(x + a, z + b, y - AIR, y + AIR)) return false;
+    for (const p of this.posts.get(this.key(tileAt(x), tileAt(z))) ?? []) if (y - AIR < p.high && Math.hypot(p.x - x, p.z - z) < p.wide + AIR) return false;
+    return true;
+  }
+  // The same for the leaves of a tree in between, which only hide things.
+  leaves(a: Point, b: Point) {
+    const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z));
+    for (let k = 1; k <= n; k++) {
+      const f = k / n, x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f, z = a.z + (b.z - a.z) * f;
+      for (const p of this.posts.get(this.key(tileAt(x), tileAt(z))) ?? []) if (p.wide > 3 && y < p.high && y > p.high - p.wide * 2 && Math.hypot(p.x - x, p.z - z) < p.wide) return (k - 1) / n;
+    }
+    return 1;
+  }
   // How far one can see from one point towards another before a wall: 0 to 1.
   sight(a: Point, b: Point) {
     const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z));

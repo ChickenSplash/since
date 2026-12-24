@@ -7,6 +7,7 @@ import { CityView } from './cityview.ts';
 import { Highlight, same } from './highlight.ts';
 import { MODELS } from '../models/models.ts';
 import { nameOf } from '../city/names.ts';
+import { NEAR } from '../play/follow.ts';
 import type { Lot } from '../city/city.ts';
 import type { Residents } from '../city/town.ts';
 import type { ModelName } from '../models/models.ts';
@@ -248,7 +249,8 @@ export class Stage {
     if (this.guide) this.guide.tick(dt); else this.steer(dt);
     const { camera, orbit } = this.cam, v = this.views[this.view], city = v === this.city, away = camera.position.distanceTo(orbit.target);
     // High up, nothing is close: moving the near plane out keeps depth precise at a distance.
-    const near = Math.max(1.5, (camera.position.y - 180) * 0.5);
+    // Walking about, walls and trees can be right beside it, so it starts nearer.
+    const near = Math.max(this.guide ? NEAR : 1.5, (camera.position.y - 180) * 0.5);
     if (Math.abs(near - camera.near) > camera.near * 0.05) { camera.near = near; camera.updateProjectionMatrix(); }
     v.light.set(light, orbit.target, this.guide?.reach ?? Math.max(90, Math.min(away * 0.72, city ? (v as CityView).radius * 1.7 : 1e4)), camera);
     if (city) (v as CityView).tick(still ? 5 : now / 1000, Math.atan2(camera.position.x - orbit.target.x, camera.position.z - orbit.target.z), still ? 0 : dt, hour, camera, innerHeight * Math.min(devicePixelRatio, this.renderer.getPixelRatio()));
