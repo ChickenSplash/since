@@ -79,7 +79,7 @@ The city theme
   The city, its buildings, cats, cars and trees are drawn live in code (city.js, city/app.js)
   with three.js, https://threejs.org, copyright three.js authors, MIT licence. Everything in
   it was made for this page. Its sounds were recorded or written by other people and shared
-  as CC0 (public domain):
+  as CC0 (public domain), except for "Teddy Bear Waltz", which is CC BY:
 
   Meows, from freesound.org, trimmed and levelled:
     sweet      Cat Meowing, lextrack               https://freesound.org/people/lextrack/sounds/333916/
@@ -107,6 +107,11 @@ The city theme
     good-morning                                          Cakeflaps           https://opengameart.org/content/good-morning
     hot-springs-town                                      Kistol              https://opengameart.org/content/hot-springs-town
     apple-cider                                           Zane Little Music   https://opengameart.org/content/apple-cider
+
+  "Teddy Bear Waltz" by Kevin MacLeod
+    https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700064
+    CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+    Changes: made quieter, trimmed and faded at each end, and saved at a lower bit rate.
 
 Cobwebs in the top corners
   "Simple Spider Web" by SyntaxxOr

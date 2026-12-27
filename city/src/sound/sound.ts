@@ -16,7 +16,7 @@ export type Clip = keyof typeof CLIPS;
 export type Track = [file: string, title: string, by: string, when: 'day' | 'night'];
 export const TRACKS: Track[] = [
   ['cozy-puzzle-1', 'Cozy Puzzle 1', 'MintoDog', 'day'], ['cozy-puzzle-3', 'Cozy Puzzle 3', 'MintoDog', 'day'], ['cozy-stage-select', 'Cozy Puzzle Stage Select', 'MintoDog', 'day'],
-  ['good-morning', 'Good Morning', 'Cakeflaps', 'day'], ['hot-springs-town', 'Hot Springs Town', 'Kistol', 'day'],
+  ['good-morning', 'Good Morning', 'Cakeflaps', 'day'], ['hot-springs-town', 'Hot Springs Town', 'Kistol', 'day'], ['teddy-bear-waltz', 'Teddy Bear Waltz', 'Kevin MacLeod', 'day'],
   ['cozy-puzzle-2', 'Cozy Puzzle 2', 'MintoDog', 'night'], ['cozy-title', 'Cozy Puzzle Title', 'MintoDog', 'night'], ['apple-cider', 'Apple Cider', 'Zane Little Music', 'night'],
 ];
 
