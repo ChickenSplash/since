@@ -166,6 +166,7 @@ export class Stage {
     addEventListener('blur', () => held.clear());
     const wake = () => { if (this.on) this.sound.wake(); };
     addEventListener('pointerdown', wake); addEventListener('keydown', wake);
+    addEventListener('pointerup', wake);   // on a touchscreen, only lifting the finger counts as a click for sound
   }
   under(x: number, y: number) {
     const { camera } = this.cam, ray = this.ray ??= new THREE.Raycaster();

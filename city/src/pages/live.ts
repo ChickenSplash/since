@@ -18,6 +18,11 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sound = new Sound('city/music/'), list = $('city-stats'), level = $('city-quality');
 // The residents are the server's, so everybody sees the same city. Without it, they are our own.
 const link = new Link(`${location.protocol.replace('http', 'ws')}//${location.host}/city/live`, { shared: (town) => stage.share(town), alone: () => stage.share(null) });
+// Quality, music and meows are remembered in this browser, and only once somebody has changed one.
+interface Kept { quality?: string; music?: boolean; meows?: boolean }
+const kept: Kept = (() => { try { return JSON.parse(localStorage.getItem('city-settings') ?? '{}') ?? {}; } catch { return {}; } })();
+// A browser that keeps nothing (storage blocked or full) still gets the change, until the next reload.
+const keep = (change: Kept) => { Object.assign(kept, change); try { localStorage.setItem('city-settings', JSON.stringify(kept)); } catch { /* see above */ } };
 // Made by the first start(). Only stop() and arrange() can come before it.
 let stage: Stage = null!, me: Play = null!, hud: Hud = null!, raf = 0, before = 0, counted = 0, touched = false;
 
@@ -61,11 +66,12 @@ function start() {
     stage = new Stage($('city'), $('city-bubble'), sound); stage.top = 16;
     stage.levelled = (q) => { level.options[0].textContent = `auto${stage.auto && innerWidth >= 400 ? ` (${q.name.toLowerCase()})` : ''}`; };
     me = new Play(stage, { link, left }); hud = new Hud(me); $('city-walk').addEventListener('click', walk);
-    newDay(); stage.quality(guess());
+    newDay(); setQuality();
     for (const e of ['pointerdown', 'wheel']) $('city').addEventListener(e, () => { touched = true; }, { passive: true });
     addEventListener('resize', () => { if (stage.on) arrange(); });
     Object.assign(window.cityTheme, { stage, me });
   }
+  sound.setMusic(kept.music === true);   // heard from the first click on, as browsers have it
   stage.on = true; before = performance.now(); arrange(); link.open(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
 }
 // Nobody needs telling about a city they can't see.
@@ -73,11 +79,15 @@ let asleep: ReturnType<typeof setTimeout> | number = 0;
 document.addEventListener('visibilitychange', () => { clearTimeout(asleep); if (!stage?.on) return; if (document.hidden) asleep = setTimeout(() => link.close(), 20000); else link.open(); });
 function stop() { me?.stop(); cancelAnimationFrame(raf); clearTimeout(asleep); link.close(); if (stage) { stage.on = false; stage.held.clear(); stage.forget(); } sound.setMusic(false); }
 
+function setQuality() { stage.auto = level.value === 'auto'; stage.paces = []; stage.slow = 0; stage.quality(stage.auto ? guess() : Number(level.value)); }
 level.append(new Option('auto', 'auto'), ...LEVELS.map((q, k) => new Option(q.name.toLowerCase(), String(k))));
-level.addEventListener('change', () => { stage.auto = level.value === 'auto'; stage.paces = []; stage.slow = 0; stage.quality(stage.auto ? guess() : Number(level.value)); });
-$('city-meows').addEventListener('change', (e) => { sound.meows = (e.target as HTMLInputElement).checked; });
-$('city-music').addEventListener('change', (e) => sound.setMusic((e.target as HTMLInputElement).checked));
+// Levels are kept by name, so adding one later doesn't shift what somebody chose.
+level.addEventListener('change', () => { setQuality(); keep({ quality: LEVELS[Number(level.value)]?.name ?? 'auto' }); });
+$('city-meows').addEventListener('change', (e) => { sound.meows = (e.target as HTMLInputElement).checked; keep({ meows: sound.meows }); });
+$('city-music').addEventListener('change', (e) => { sound.setMusic((e.target as HTMLInputElement).checked); keep({ music: sound.music }); });
 sound.changed = () => { $('city-music').checked = sound.music; };
-// The browser may have kept these ticked or not from before a reload.
-$('city-music').checked = false; $('city-meows').checked = true;
+// Set outright, as the browser may have kept these from before a reload.
+const chosen = LEVELS.findIndex((q) => q.name === kept.quality);
+level.value = chosen < 0 ? 'auto' : String(chosen); sound.meows = kept.meows !== false;
+$('city-music').checked = kept.music === true; $('city-meows').checked = sound.meows;
 window.cityTheme = { start, stop, sound, link };
