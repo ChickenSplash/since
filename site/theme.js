@@ -13,10 +13,9 @@ const THEMES = [
   { id: 'mermaid', word: 'mermaid' },
   { id: 'occult', word: 'occult' },
   { id: 'cottage', word: 'cottage' },
-  { id: 'city', word: 'city' },
 ];
 
-// The address can name one, such as /city. Otherwise each visit gets one at random. Nothing is remembered.
+// The address can name one, such as /gothic. Otherwise each visit gets one at random. Nothing is remembered.
 document.documentElement.dataset.theme =
   (THEMES.find((t) => `/${t.word}` === location.pathname) ?? THEMES[Math.floor(Math.random() * THEMES.length)]).id;
 

@@ -420,8 +420,8 @@ body::before {
   will-change: transform;
 }
 
-/* The two words on the floor: the theme switch on the left, credits on the right. */
-.credits, .switch {
+/* The words on the floor: the theme switch on the left, the city and credits on the right. */
+.links, .switch {
   position: absolute;
   bottom: calc(2 * var(--u));
   margin: 0;
@@ -435,9 +435,10 @@ body::before {
   text-shadow: var(--u) var(--u) 0 var(--accent);
   cursor: url("img/cursor.png") 1 1, pointer;
 }
-.credits { right: calc(4 * var(--u)); }
+.links { right: calc(4 * var(--u)); display: flex; gap: calc(8 * var(--u)); }
+.links a { color: inherit; text-decoration: none; cursor: inherit; }
 .switch { left: calc(4 * var(--u)); }
-:is(.credits, .switch):is(:hover, :focus-visible) { color: var(--line); text-shadow: none; outline: none; }
+:is(.links a, .switch):is(:hover, :focus-visible) { color: var(--line); text-shadow: none; outline: none; }
 
 /* Hearts that pop out where you click. */
 .pop {
